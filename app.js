@@ -33,7 +33,7 @@ const stressIdx = sy => sy.findIndex(s => /[̀́̃]/.test(s.normalize('NFD')));
 
 /* ---------- состояние ---------- */
 const KEY = 'gintaras-v1';
-const blank = () => ({name:'', amber:0, days:{}, streak:0, last:null, freezes:0, stars:{}, cards:{}, stressBest:0, goal:30, newPerDay:7, newDays:{}, showStress:true, showRu:true, badges:[]});
+const blank = () => ({name:'', amber:0, days:{}, streak:0, last:null, freezes:0, stars:{}, cards:{}, stressBest:0, lessons:{}, goal:30, newPerDay:7, newDays:{}, showStress:true, showRu:true, badges:[]});
 let S = blank();
 try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) S = Object.assign(blank(), s); } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
@@ -62,6 +62,13 @@ const streakAlive = () => S.last && dayDiff(S.last, day()) <= (S.freezes > 0 ? 2
 /* ---------- слова и интервальные повторения ---------- */
 const WORDS = []; C.topics.forEach(t => t.words.forEach((w, i) => WORDS.push({id:t.id + i, lt:w[0], ru:w[1], topic:t.id})));
 const W = Object.fromEntries(WORDS.map(w => [w.id, w]));
+/* уроки: фразы урока после его прохождения попадают в повторения */
+const LES = C.lessons, LBY = Object.fromEntries(LES.map(l => [l.id, l]));
+const ruleOf = l => typeof l.rule === 'string' ? C.grammar.find(g => g.id === l.rule) : l.rule;
+const sceneOf = id => C.scenes.find(x => x.id === id);
+LES.forEach(l => l.items.forEach((it, i) => { if (!it.u) { const w = {id:'L-' + l.id + '-' + i, lt:it.lt, ru:it.ru, topic:'lesson'}; WORDS.push(w); W[w.id] = w; } }));
+const nextLesson = () => LES.find(l => !S.lessons[l.id]);
+const pendingTalk = () => LES.find(l => S.lessons[l.id] && sceneOf(l.id) && !S.stars[l.id]);
 const now = () => Date.now();
 const dueIds = () => Object.keys(S.cards).filter(id => W[id] && S.cards[id].due <= now());
 const learned = () => Object.values(S.cards).filter(c => c.ivl >= 7).length;
@@ -86,6 +93,7 @@ const sayBtn = t => voice ? `<button class="say" data-act="say" data-t="${esc(t)
 
 /* ---------- значки ---------- */
 const BADGES = [
+  {id:'lesson1', t:'Первый урок', d:'Пройти любой урок', ok:() => Object.keys(S.lessons).length >= 1},
   {id:'scene1', t:'Первый разговор', d:'Пройти любую сцену', ok:() => Object.keys(S.stars).length >= 1},
   {id:'stars3', t:'Без ошибок', d:'Пройти сцену на три звезды', ok:() => Object.values(S.stars).some(v => v === 3)},
   {id:'allscenes', t:'Вся дорога', d:'Пройти все сцены', ok:() => C.scenes.every(s => S.stars[s.id])},
@@ -102,6 +110,7 @@ function toast(msg) { const el = document.getElementById('toast'); el.textConten
 
 /* ---------- иконки ---------- */
 const ICON = {
+  abc:'<rect x="2.5" y="3" width="19" height="18" rx="5" fill="var(--i1)"/><text x="12" y="16.6" text-anchor="middle" font-size="10.5" font-weight="800" font-family="Noto Sans,sans-serif" fill="var(--i3)">Ąš</text>',
   home:'<path d="M4 11 12 4l8 7v9H4z" fill="var(--i1)"/><path d="M10 20v-5h4v5" fill="var(--i2)"/><path d="M2.5 11.5 12 3l9.5 8.5" stroke="var(--i3)" stroke-width="2" fill="none" stroke-linecap="round"/>',
   cup:'<path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z" fill="var(--i1)"/><path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16" stroke="var(--i3)" stroke-width="2" fill="none"/><path d="M8 3c0 2 2 2 2 4M12 3c0 2 2 2 2 4" stroke="var(--i2)" stroke-width="1.8" fill="none" stroke-linecap="round"/>',
   basket:'<path d="M3 10h18l-2 9H5z" fill="var(--i1)"/><path d="M7 10l4-6M17 10l-4-6" stroke="var(--i3)" stroke-width="2" stroke-linecap="round"/><path d="M8 13v3M12 13v3M16 13v3" stroke="var(--i2)" stroke-width="2" stroke-linecap="round"/>',
@@ -136,12 +145,13 @@ let session = null;
 function render() {
   head();
   document.body.classList.toggle('in-session', !!session);
-  if (session) { view.innerHTML = SES[session.type](); afterSession(); return; }
+  if (session) { view.innerHTML = SES[session.type](); ltFix(); afterSession(); return; }
   const r = route();
   document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-current', t.dataset.r === r ? 'page' : 'false'));
   view.innerHTML = SCR[r]();
-  view.querySelectorAll('.lt').forEach(el => { if (!el.dataset.done) { el.innerHTML = L(el.textContent); el.dataset.done = 1; } });
+  ltFix();
 }
+function ltFix() { view.querySelectorAll('.lt').forEach(el => { if (!el.dataset.done) { el.innerHTML = L(el.textContent); el.dataset.done = 1; } }); }
 window.addEventListener('hashchange', () => { session = null; render(); scrollTo(0, 0); });
 
 /* ---------- экраны ---------- */
@@ -151,7 +161,7 @@ const ring = (v, max) => { const p = Math.min(1, v / max), r = 34, c = 2 * Math.
 
 const SCR = {
 today() {
-  const t = S.days[day()] || 0, sc = nextScene(), due = dueIds().length, nl = newLeft();
+  const t = S.days[day()] || 0, sc = nextScene(), due = dueIds().length, nl = newLeft(), nx = nextLesson(), pt = pendingTalk();
   const g = C.grammar[Math.floor(new Date() / 864e5) % C.grammar.length];
   const greet = S.name ? `Lãbas, ${esc(S.name)}!` : 'Lãbas!';
   return `
@@ -162,17 +172,20 @@ today() {
   </section>
   ${S.name ? '' : `<section class="card ask"><label for="nm"><b>Как вас зовут?</b><span>Имя нужно для диалогов: «Màno var̃das …»</span></label><div class="row"><input id="nm" placeholder="Например, Olga" autocomplete="given-name"><button class="btn" data-act="setname">Сохранить</button></div></section>`}
   <h2 class="sh">На сегодня</h2>
-  <button class="card task" data-act="scene" data-id="${sc.id}"><span class="tico">${icon(sc.icon)}</span><span><small>Разговор</small><b class="lt">${esc(sc.t)}</b><em>${esc(sc.ru)}</em></span>${stars(S.stars[sc.id] || 0)}</button>
+  ${pt ? `<button class="card task hi" data-act="scene" data-id="${pt.id}"><span class="tico">${icon(pt.icon)}</span><span><small>Разговор · урок уже пройден</small><b class="lt">${esc(sceneOf(pt.id).t)}</b><em>Примените фразы урока в разговоре</em></span>${stars(0)}</button>` : ''}
+  ${nx ? `<button class="card task ${pt ? '' : 'hi'}" data-act="lstart" data-id="${nx.id}"><span class="tico">${icon(nx.icon)}</span><span><small>${Object.keys(S.lessons).length ? 'Новый урок' : 'Первый урок'}</small><b class="lt">${esc(nx.t)}</b><em>${esc(nx.ru)}</em><span class="steps">Учим → Правило → Тренировка${sceneOf(nx.id) ? ' → Разговор' : ''}</span></span></button>`
+     : (pt ? '' : `<button class="card task" data-act="scene" data-id="${sc.id}"><span class="tico">${icon(sc.icon)}</span><span><small>Повторить разговор</small><b class="lt">${esc(sc.t)}</b><em>${esc(sc.ru)}</em></span>${stars(S.stars[sc.id] || 0)}</button>`)}
   <button class="card task" data-act="words"><span class="tico words">${due + nl}</span><span><small>Слова</small><b>${due ? `Повторить: ${due}` : 'Повторений нет'}${nl ? ` · новых: ${nl}` : ''}</b><em>${learned()} выучено из ${WORDS.length}</em></span></button>
   <button class="card task" data-act="stress" data-mode="where"><span class="tico acc">á</span><span><small>Игра</small><b>Где ударение?</b><em>10 слов · лучший результат ${S.stressBest}/10</em></span></button>
   <h2 class="sh">Правило дня</h2>
   <details class="card rule"><summary><b class="lt">${esc(g.t)}</b> · ${esc(g.ru)}</summary><div class="rb">${g.html}</div></details>`;
 },
 path() {
-  return `<h1 class="pt lt">Kẽlias</h1><p class="lead">Сцены из жизни: от знакомства с соседкой до рассказа о себе на экзамене. Проходить можно в любом порядке.</p>` +
+  const hot = (pendingTalk() || nextLesson() || {}).id;
+  return `<h1 class="pt lt">Kẽlias</h1><p class="lead">Каждый урок: сначала новые фразы и правило, потом тренировка, и в конце — разговор, где всё это пригодится.</p>` +
   C.chapters.map((ch, ci) => `<section class="chap"><div class="chh"><span class="chn">${ci + 1}</span><div><b class="lt">${esc(ch.t)}</b><span>${esc(ch.ru)}</span></div></div>
-   <div class="trail">${ch.scenes.map((id, i) => { const s = C.scenes.find(x => x.id === id), st = S.stars[id] || 0, nx = nextScene().id === id;
-     return `<button class="node ${i % 2 ? 'r' : 'l'} ${st ? 'done' : ''} ${nx ? 'next' : ''}" data-act="scene" data-id="${id}"><span class="disc">${icon(s.icon, 'ni')}</span><span class="nl"><b class="lt">${esc(s.t)}</b><em>${esc(s.ru)}</em>${stars(st)}</span></button>`; }).join('')}</div></section>`).join('');
+   <div class="trail">${ch.lessons.map((id, i) => { const l = LBY[id], st = S.stars[id] || 0, ok = S.lessons[id], sc = sceneOf(id);
+     return `<button class="node ${i % 2 ? 'r' : 'l'} ${ok ? 'done' : ''} ${hot === id ? 'next' : ''}" data-act="lesson" data-id="${id}"><span class="disc">${icon(l.icon, 'ni')}</span><span class="nl"><b class="lt">${esc(l.t)}</b><em>${esc(l.ru)}</em><span class="steps">${ok ? '✓ урок' : 'урок'}${sc ? ` · разговор ${stars(st)}` : ''}</span></span></button>`; }).join('')}</div></section>`).join('');
 },
 stress() {
   return `<h1 class="pt lt">Kir̃tis</h1><p class="lead">Ударение в литовском свободное, поэтому его тренируем отдельно. Слова берутся из вашего словаря.</p>
@@ -271,7 +284,7 @@ SES.dialog = () => {
          <div class="keys">${'ą č ę ė į š ų ū ž'.split(' ').map(k => `<button data-act="key" data-k="${k}">${k}</button>`).join('')}</div>`;
     tray = `<div class="tray"><p class="task">${esc(s.step.task)}</p>
       <div class="seg"><button data-act="mode" data-m="tiles" aria-pressed="${s.mode === 'tiles'}">Из слов</button><button data-act="mode" data-m="write" aria-pressed="${s.mode === 'write'}">Написать</button></div>
-      ${body}<div class="row"><button class="btn" data-act="check">Проверить</button><button class="btn ghost" data-act="hint">Подсказка</button></div></div>`;
+      ${body}<div class="row"><button class="btn" data-act="check">Проверить</button><button class="btn ghost" data-act="hint">Подсказка</button>${LBY[sc.id] ? '<button class="btn ghost" data-act="cheat">Фразы урока</button>' : ''}</div></div>`;
   }
   return `<div class="ses">${closeBtn(s.done ? 1 : (s.turns - 1) / s.max)}<div class="stitle">${icon(sc.icon)}<b>${L(sc.t)}</b><span>${esc(sc.ru)}</span></div><div class="chat" id="chat">${chat}</div>${tray}</div>`;
 };
@@ -302,7 +315,7 @@ function dok(o, v, lettersOff) {
 /* слова */
 function startWords(topic) {
   const due = dueIds().filter(id => !topic || W[id].topic === topic).sort(() => Math.random() - .5).slice(0, 25);
-  const fresh = WORDS.filter(w => !S.cards[w.id] && (!topic || w.topic === topic)).slice(0, topic ? Math.max(newLeft(), 5) : newLeft()).map(w => w.id);
+  const fresh = WORDS.filter(w => w.topic !== 'lesson' && !S.cards[w.id] && (!topic || w.topic === topic)).slice(0, topic ? Math.max(newLeft(), 5) : newLeft()).map(w => w.id);
   const q = [...due, ...fresh];
   if (!q.length) { toast(topic ? 'В этой теме всё повторено' : 'На сегодня всё. Возвращайтесь завтра!'); return; }
   session = {type:'words', q, total:q.length, i:0, flip:false, again:{}, earned:0, fresh:new Set(fresh)};
@@ -325,7 +338,7 @@ SES.words = () => {
 };
 
 /* ударение */
-const POOL = WORDS.filter(w => !/[ …?!,]/.test(w.lt)).map(w => ({...w, sy:sylls(w.lt)})).filter(w => w.sy.length > 1 && stressIdx(w.sy) >= 0);
+const POOL = WORDS.filter(w => w.topic !== 'lesson' && !/[ …?!,]/.test(w.lt)).map(w => ({...w, sy:sylls(w.lt)})).filter(w => w.sy.length > 1 && stressIdx(w.sy) >= 0);
 function startStress(mode) {
   const p = [...POOL].sort(() => Math.random() - .5).slice(0, 10);
   session = {type:'stress', mode, p, i:0, score:0, combo:0, ans:null, earned:0};
@@ -360,12 +373,106 @@ function stressAnswer(ok, ans) {
 }
 function afterSession() { const c = document.getElementById('chat'); if (c) c.scrollTop = c.scrollHeight; const i = document.getElementById('inp'); if (i) i.focus({preventScroll:true}); }
 
+/* урок: учим → правило → тренировка → готово */
+const wordsOf = t => t.replace(/[.,!?…]/g, '').split(' ').filter(Boolean);
+const shuffle = a => { const r = [...a]; for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; };
+function startLesson(id) { const l = LBY[id]; session = {type:'lesson', l, stage:'learn', i:0, earned:0, ex:[], ei:0}; render(); speak(l.items[0].lt); }
+function lessonNext() {
+  const s = session, l = s.l;
+  if (s.i < l.items.length - 1) { s.i++; render(); speak(l.items[s.i].lt); return; }
+  s.stage = 'rule'; render(); scrollTo(0, 0);
+}
+function buildEx(l) {
+  const its = l.items, rec = [], prod = [];
+  const others = (it, key, f) => shuffle(its.filter(x => x !== it && x[key] !== it[key] && (!f || f(x)))).slice(0, 2);
+  its.forEach(it => {
+    rec.push({k:'A', it, opts:shuffle([it, ...others(it, 'ru')])});
+    if (it.u) return;
+    const w = wordsOf(it.lt);
+    if (w.length >= 2) {
+      const pool = [...new Set(its.filter(x => x !== it).flatMap(x => wordsOf(x.lt)))].filter(x => !w.some(y => y.toLowerCase() === x.toLowerCase()));
+      prod.push({k:'C', it, tiles:shuffle([...w, ...shuffle(pool).slice(0, 2)]), picked:[]});
+    } else prod.push({k:'B', it, opts:shuffle([it, ...others(it, 'lt', x => !x.u)])});
+  });
+  return [...shuffle(rec), ...shuffle(prod)];
+}
+function exDone(ok) {
+  const s = session, e = s.ex[s.ei]; e.res = ok;
+  if (ok && !e.retry) { s.earned += 2; earn(2); }
+  if (!ok && !e.retry) s.ex.push({...e, res:null, sel:null, picked:[], tiles:e.tiles ? shuffle(e.tiles) : e.tiles, opts:e.opts ? shuffle(e.opts) : e.opts, retry:true});
+  render();
+}
+function exNext() {
+  const s = session; s.ei++;
+  if (s.ei >= s.ex.length) {
+    s.stage = 'ready'; const first = !S.lessons[s.l.id]; S.lessons[s.l.id] = true;
+    s.l.items.forEach((it, i) => { const id = 'L-' + s.l.id + '-' + i; if (!it.u && !S.cards[id]) rate(id, 2); });
+    if (first) { s.earned += 10; earn(10); } else save();
+  }
+  render();
+}
+SES.lesson = () => {
+  const s = session, l = s.l, n = l.items.length;
+  const top = p => `${closeBtn(p)}<div class="stitle">${icon(l.icon)}<b>${L(l.t)}</b><span>${esc(l.ru)}</span></div>`;
+  if (s.stage === 'learn') {
+    const it = l.items[s.i];
+    return `<div class="ses">${top(s.i / n * .45)}<p class="stage">Шаг 1 из 3 · Новые фразы: ${s.i + 1} из ${n}</p>
+     <div class="fc learn">${it.u ? '<span class="tagn">нужно понимать</span>' : '<span class="tagn say2">нужно уметь сказать</span>'}
+      <div class="flt">${L(it.lt)}</div>${sayBtn(it.lt)}<div class="fru">${esc(it.ru)}</div>${it.n ? `<p class="expl">${L(it.n)}</p>` : ''}</div>
+     <div class="tray"><div class="row nav">${s.i ? '<button class="btn ghost" data-act="lprev">Назад</button>' : ''}<button class="btn grow" data-act="lnext">${s.i < n - 1 ? 'Дальше' : 'К правилу'}</button></div></div></div>`;
+  }
+  if (s.stage === 'rule') {
+    const r = ruleOf(l);
+    return `<div class="ses">${top(.45)}<p class="stage">Шаг 2 из 3 · Правило</p>
+     <div class="sbody"><div class="card rb"><h2 class="rt"><span class="lt">${esc(r.t)}</span></h2>${r.ru ? `<p class="mut">${esc(r.ru)}</p>` : ''}${r.html}</div></div>
+     <div class="tray"><div class="row nav"><button class="btn ghost" data-act="lprev">Назад</button><button class="btn grow" data-act="lpractice">Тренироваться</button></div></div></div>`;
+  }
+  if (s.stage === 'practice') {
+    const e = s.ex[s.ei], done = e.res != null;
+    let q, body;
+    if (e.k === 'A') { q = `<p class="mut">Что это значит?</p><div class="flt sm">${L(e.it.lt)}</div>${sayBtn(e.it.lt)}`;
+      body = `<div class="choices">${e.opts.map((o, i) => `<button class="ch ${done ? (o === e.it ? 'right' : i === e.sel ? 'wrong' : '') : ''}" data-act="lchoose" data-i="${i}" ${done ? 'disabled' : ''}>${esc(o.ru)}</button>`).join('')}</div>`; }
+    else if (e.k === 'B') { q = `<p class="mut">Как сказать по-литовски?</p><div class="fru big">${esc(e.it.ru)}</div>`;
+      body = `<div class="choices">${e.opts.map((o, i) => `<button class="ch lt3 ${done ? (o === e.it ? 'right' : i === e.sel ? 'wrong' : '') : ''}" data-act="lchoose" data-i="${i}" ${done ? 'disabled' : ''}>${L(o.lt)}</button>`).join('')}</div>`; }
+    else { q = `<p class="mut">Соберите фразу по-литовски</p><div class="fru big">${esc(e.it.ru)}</div>`;
+      body = `<div class="built">${e.picked.map((t, i) => `<button class="tile" data-act="lunpick" data-i="${i}" ${done ? 'disabled' : ''}>${L(t)}</button>`).join('')}</div>
+       <div class="tiles">${e.tiles.map((t, i) => `<button class="tile" data-act="lpick" data-i="${i}" ${done || e.picked.includes(t) ? 'disabled' : ''}>${L(t)}</button>`).join('')}</div>`; }
+    const fb = done ? `<div class="sys ${e.res ? 'good' : 'bad'}">${e.res ? '<b>Верно!</b>' : '<b>Не совсем.</b> Правильно:'} <span class="lt2">${L(e.it.lt)}</span> — ${esc(e.it.ru)}${e.it.n ? `<br><span class="mut">${L(e.it.n)}</span>` : ''}${!e.res ? '<br>Это задание вернётся в конце.' : ''}</div>` : '';
+    const btn = done ? '<button class="btn big" data-act="lexnext">Дальше</button>' : e.k === 'C' ? '<button class="btn big" data-act="lcheck">Проверить</button>' : '<p class="mut c">Выберите ответ</p>';
+    return `<div class="ses">${top(.45 + .55 * s.ei / s.ex.length)}<p class="stage">Шаг 3 из 3 · Тренировка: ${Math.min(s.ei + 1, s.ex.length)} из ${s.ex.length}</p>
+     <div class="sgame">${q}${body}${fb}</div><div class="tray">${btn}</div></div>`;
+  }
+  const sc = sceneOf(l.id), cnt = l.items.filter(it => !it.u).length;
+  return `<div class="ses">${top(1)}<div class="tray fin">${MASCOT('happy', 84)}<p><b>Урок пройден!</b> Янтаря: +${s.earned}</p>
+   <p class="mut">${cnt} фраз добавлены в повторения — они вернутся в разделе «Слова».</p>
+   ${sc ? `<p>Теперь вы готовы к разговору: в нём понадобится всё, что вы только что выучили.</p><div class="row c"><button class="btn ghost" data-act="close">Позже</button><button class="btn" data-act="scene" data-id="${sc.id}">Начать разговор</button></div>`
+        : `<div class="row c"><button class="btn" data-act="close">Готово</button></div>`}</div></div>`;
+};
+SES.menu = () => {
+  const l = session.l, sc = sceneOf(l.id);
+  return `<div class="ses">${closeBtn(0)}<div class="menu">${MASCOT('happy', 84)}<h2 class="lt">${esc(l.t)}</h2><p class="mut">${esc(l.ru)}</p>
+   ${sc ? `<button class="card task hi" data-act="scene" data-id="${sc.id}"><span class="tico">${icon(l.icon)}</span><span><small>Разговор</small><b>Поговорить</b><em>Применить фразы урока</em></span>${stars(S.stars[sc.id] || 0)}</button>` : ''}
+   <button class="card task" data-act="lstart" data-id="${l.id}"><span class="tico words">↺</span><span><small>Урок</small><b>Пройти урок ещё раз</b><em>Фразы, правило и тренировка</em></span></button></div></div>`;
+};
+
 /* ---------- события ---------- */
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
   const a = b.dataset.act, s = session;
   switch (a) {
     case 'scene': startScene(b.dataset.id); break;
+    case 'lesson': if (S.lessons[b.dataset.id]) { session = {type:'menu', l:LBY[b.dataset.id]}; render(); } else startLesson(b.dataset.id); break;
+    case 'lstart': startLesson(b.dataset.id); break;
+    case 'lnext': lessonNext(); break;
+    case 'lprev': if (s.stage === 'rule') { s.stage = 'learn'; s.i = s.l.items.length - 1; } else if (s.i > 0) s.i--; render(); break;
+    case 'lpractice': s.ex = buildEx(s.l); s.ei = 0; s.stage = 'practice'; render(); break;
+    case 'lchoose': { const e = s.ex[s.ei]; e.sel = +b.dataset.i; exDone(e.opts[e.sel] === e.it); break; }
+    case 'lpick': { const e = s.ex[s.ei]; e.picked.push(e.tiles[+b.dataset.i]); render(); break; }
+    case 'lunpick': { const e = s.ex[s.ei]; e.picked.splice(+b.dataset.i, 1); render(); break; }
+    case 'lcheck': { const e = s.ex[s.ei]; if (!e.picked.length) break; exDone(norm(e.picked.join(' ')) === norm(wordsOf(e.it.lt).join(' '))); break; }
+    case 'lexnext': exNext(); break;
+    case 'cheat': { s.first = false; const its = LBY[s.sc.id].items.filter(it => !it.u);
+      dsys(`<b>Фразы урока:</b><br>${its.map(it => `<span class="lt2">${L(it.lt)}</span> — ${esc(it.ru)}`).join('<br>')}`); render(); break; }
     case 'words': startWords(b.dataset.topic || ''); break;
     case 'stress': startStress(b.dataset.mode); break;
     case 'topic': wordsTopic = b.dataset.id; render(); scrollTo(0, 0); break;

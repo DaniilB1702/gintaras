@@ -6,10 +6,157 @@
 window.CONTENT = {
 
 chapters: [
-  {t:'Kasdienýbė', ru:'Быт и знакомство', scenes:['kaimyne','kavine','parduotuve','turgus']},
-  {t:'Sveikatà', ru:'Здоровье', scenes:['vaistine','registratura']},
-  {t:'Kelionė̃', ru:'Поездки', scenes:['stotis']},
-  {t:'Egzãminas', ru:'К экзамену: о себе', scenes:['apie']}
+  {t:'Kasdienýbė', ru:'Быт и знакомство', lessons:['pradzia','kaimyne','kavine','parduotuve','turgus']},
+  {t:'Sveikatà', ru:'Здоровье', lessons:['vaistine','registratura']},
+  {t:'Kelionė̃', ru:'Поездки', lessons:['stotis']},
+  {t:'Egzãminas', ru:'К экзамену: о себе', lessons:['apie']}
+],
+
+/* Уроки: сначала фразы (items), потом правило (rule), потом тренировка, потом разговор (сцена с тем же id).
+   u:1 — фразу нужно только понимать (её говорит собеседник). n — объяснение. */
+lessons: [
+{id:'pradzia', t:'Pradžià', ru:'Буквы и ударение', icon:'abc', items:[
+ {lt:'Lãbas!', ru:'Привет!', n:'Знак над буквой показывает ударение. Литовцы на письме его не ставят, а в учебниках и в этом приложении он есть, чтобы вы сразу запоминали, как правильно.'},
+ {lt:'čià', ru:'здесь', n:'č читается как «ч».'},
+ {lt:'šeimà', ru:'семья', n:'š читается как «ш».'},
+ {lt:'žmonà', ru:'жена', n:'ž читается как «ж».'},
+ {lt:'mėsà', ru:'мясо', n:'ė — отдельная буква: долгий узкий звук, близкий к «е». Не путайте с e.'},
+ {lt:'sūnùs', ru:'сын', n:'ū — долгое «у». Черта сверху означает долготу.'},
+ {lt:'výras', ru:'муж', n:'y — это долгое «и», а не русское «ы».'},
+ {lt:'ką̃?', ru:'что?', n:'ą, ę, į, ų — «буквы с хвостиком». Сегодня они читаются просто как долгие а, е, и, у.'},
+ {lt:'Ãčiū!', ru:'Спасибо!', n:'Буква i после согласной перед другой гласной только смягчает: či + ū читается «чю» — «ачю».'}
+], rule:'kirtis'},
+
+{id:'kaimyne', t:'Kaimýnė', ru:'Знакомство с соседкой', icon:'home', items:[
+ {lt:'Labà dienà!', ru:'Добрый день!', n:'Самое универсальное приветствие. Попроще — Lãbas! (привет).'},
+ {lt:'Kaĩp jū́sų var̃das?', ru:'Как вас зовут?', u:1, n:'Дословно «как ваше имя?»: jū́sų — ваше, var̃das — имя.'},
+ {lt:'Màno var̃das Olga.', ru:'Меня зовут Ольга.', n:'màno — моё, var̃das — имя. Вместо Olga подставляйте своё имя.'},
+ {lt:'Malonù susipažìnti!', ru:'Приятно познакомиться!'},
+ {lt:'Mán ìrgi!', ru:'Мне тоже!', n:'mán — мне, ìrgi — тоже.'},
+ {lt:'Jū̃s gyvẽnate čià?', ru:'Вы здесь живёте?', u:1},
+ {lt:'Taĩp, àš gyvenù čià.', ru:'Да, я живу здесь.', n:'àš — я, gyvenù — живу, čià — здесь. Для «я» у глагола окончание -u.'},
+ {lt:'Kokiamè aũkšte?', ru:'На каком этаже?', u:1},
+ {lt:'Antramè aũkšte.', ru:'На втором этаже.', n:'Где? — окончание -e: aũkštas → aũkšte. Так же pirmamè (на первом), trečiamè (на третьем).'},
+ {lt:'Ikì pasimãtymo!', ru:'До свидания!'}
+], rule:{t:'Kur̃? — где?', ru:'Местный падеж', html:`
+<p>Чтобы сказать «где», литовцы меняют окончание слова. Предлог не нужен: в русском «<b>на</b> этаже», в литовском просто <span class="lt">aũkšte</span>.</p>
+<table><tr><th>Кто? Что?</th><th>Где?</th></tr>
+<tr><td><span class="lt">aũkštas</span> — этаж</td><td><span class="lt">aũkšte</span> — на этаже</td></tr>
+<tr><td><span class="lt">Vìlnius</span></td><td><span class="lt">Vìlniuje</span> — в Вильнюсе</td></tr>
+<tr><td><span class="lt">parduotùvė</span> — магазин</td><td><span class="lt">parduotùvėje</span> — в магазине</td></tr></table>
+<p>Запомните пока главное: «где?» → слово заканчивается на <b>-e</b>.</p>`}},
+
+{id:'kavine', t:'Kavìnėje', ru:'Заказ в кафе', icon:'cup', items:[
+ {lt:'Ką̃ norė́tumėte?', ru:'Что бы вы хотели?', u:1, n:'Так спрашивают официанты и продавцы.'},
+ {lt:'Kavõs, prašaũ.', ru:'Кофе, пожалуйста.', n:'kavà → kavõs: «дайте кофе». Как в русском «дайте чаю»: просим — значит «чего?».'},
+ {lt:'Arbãtos, prašaũ.', ru:'Чаю, пожалуйста.', n:'arbatà → arbãtos.'},
+ {lt:'Sù píenu ar bè píeno?', ru:'С молоком или без молока?', u:1, n:'ar — «или».'},
+ {lt:'Sù píenu.', ru:'С молоком.'},
+ {lt:'Bè píeno.', ru:'Без молока.'},
+ {lt:'Žaliõs ar juodõs?', ru:'Зелёного или чёрного?', u:1},
+ {lt:'Taĩp, prašaũ.', ru:'Да, пожалуйста.'},
+ {lt:'Nè, ãčiū.', ru:'Нет, спасибо.'},
+ {lt:'Kíek kainúoja?', ru:'Сколько стоит?'},
+ {lt:'Prãšom.', ru:'Пожалуйста (вот, возьмите).', n:'Когда что-то даём. А prašaũ — когда просим.'}
+], rule:{t:'Sù ir bè', ru:'С и без', html:`
+<p>Здесь литовский устроен точно как русский:</p>
+<table><tr><th>Предлог</th><th>Падеж</th><th>Пример</th></tr>
+<tr><td><span class="lt">sù</span> — с</td><td>кем? чем?</td><td><span class="lt">sù píenu</span> — с молоком</td></tr>
+<tr><td><span class="lt">bè</span> — без</td><td>кого? чего?</td><td><span class="lt">bè píeno</span> — без молока</td></tr></table>
+<p>Слово <span class="lt">píenas</span> (молоко) меняется так же, как русское «молоко → молоком / молока».</p>`}},
+
+{id:'parduotuve', t:'Parduotùvėje', ru:'Покупки в магазине', icon:'basket', items:[
+ {lt:'Kuõ galiù padė́ti?', ru:'Чем могу помочь?', u:1},
+ {lt:'Norė́čiau dúonos.', ru:'Я хотел(а) бы хлеба.', n:'norė́čiau — вежливое «хотел(а) бы». dúona → dúonos: просим «чего?».'},
+ {lt:'Ir̃ píeno, prašaũ.', ru:'И молока, пожалуйста.', n:'ir̃ — «и». píenas → píeno.'},
+ {lt:'Dar̃ kažkõ?', ru:'Что-нибудь ещё?', u:1},
+ {lt:'Ar̃ galiù mokė́ti kortelè?', ru:'Можно заплатить картой?', n:'Ar̃ в начале делает вопрос. galiù — могу, mokė́ti — платить, kortelè — картой.'},
+ {lt:'Grynaĩsiais.', ru:'Наличными.'},
+ {lt:'Ar̃ reĩkia maišẽlio?', ru:'Нужен пакет?', u:1},
+ {lt:'Nereĩkia, ãčiū.', ru:'Не нужно, спасибо.'},
+ {lt:'Gražiõs dienõs!', ru:'Хорошего дня!'},
+ {lt:'Ir̃ jùms!', ru:'И вам!'}
+], rule:{t:'Kõ? — чего?', ru:'Когда просим', html:`
+<p>Когда что-то просим или покупаем, слово ставится в падеж «чего?» — как в русском «дайте хлеба, молока».</p>
+<table><tr><th>Что?</th><th>Дайте чего?</th></tr>
+<tr><td><span class="lt">dúona</span> — хлеб</td><td><span class="lt">dúonos</span></td></tr>
+<tr><td><span class="lt">píenas</span> — молоко</td><td><span class="lt">píeno</span></td></tr>
+<tr><td><span class="lt">kavà</span> — кофе</td><td><span class="lt">kavõs</span></td></tr></table>
+<p>Подсказка: слова на <b>-a</b> → <b>-os</b>, слова на <b>-as</b> → <b>-o</b>.</p>`}},
+
+{id:'turgus', t:'Turgujè', ru:'На рынке', icon:'apple', items:[
+ {lt:'obuolỹs', ru:'яблоко'},
+ {lt:'obuoliaĩ', ru:'яблоки'},
+ {lt:'Kíek kainúoja kilogrãmas obuolių̃?', ru:'Сколько стоит килограмм яблок?', n:'obuolių̃ — «яблок». Килограмм чего? — как в русском.'},
+ {lt:'Dù eũrai kilogrãmas.', ru:'Два евро за килограмм.', u:1},
+ {lt:'Dù kilogramùs, prašaũ.', ru:'Два килограмма, пожалуйста.', n:'Сколько взять? kilogrãmas → dù kilogramùs.'},
+ {lt:'Štaĩ, prãšom.', ru:'Вот, пожалуйста.'},
+ {lt:'Ikì!', ru:'Пока!'}
+], rule:'linksniai'},
+
+{id:'vaistine', t:'Vaistìnėje', ru:'В аптеке', icon:'cross', items:[
+ {lt:'Mán skaũda gálvą.', ru:'У меня болит голова.', n:'Дословно «мне болит голову»: mán — мне, gálvą — голову.'},
+ {lt:'Mán skaũda gerklę̃.', ru:'У меня болит горло.'},
+ {lt:'Mán skaũda pil̃vą.', ru:'У меня болит живот.'},
+ {lt:'Seniaĩ skaũda?', ru:'Давно болит?', u:1},
+ {lt:'Nuõ vãkar.', ru:'Со вчерашнего дня.'},
+ {lt:'Nuõ rýto.', ru:'С утра.', n:'nuõ — «с, от». rýtas → nuõ rýto.'},
+ {lt:'Štaĩ vaĩstai.', ru:'Вот лекарство.', u:1},
+ {lt:'Pasveĩkite!', ru:'Выздоравливайте!', u:1}
+], rule:'man'},
+
+{id:'registratura', t:'Registratūrojè', ru:'Запись к врачу', icon:'clip', items:[
+ {lt:'Norė́čiau užsiregistrúoti pas gýdytoją.', ru:'Я хотел(а) бы записаться к врачу.', n:'užsiregistrúoti — записаться, pas gýdytoją — к врачу.'},
+ {lt:'Kadà jùms patogù?', ru:'Когда вам удобно?', u:1},
+ {lt:'Pirmãdienį.', ru:'В понедельник.', n:'Когда? pirmãdienis → pirmãdienį. Как в русском «понедельник → в понедельник».'},
+ {lt:'Penktãdienį.', ru:'В пятницу.'},
+ {lt:'Rytój.', ru:'Завтра.'},
+ {lt:'Devìntą vãlandą.', ru:'В девять часов.', u:1},
+ {lt:'Tiñka.', ru:'Подходит.'},
+ {lt:'Ar̃ gãlima vėliaũ?', ru:'Можно позже?'}
+], rule:{t:'Kadà? — когда?', ru:'Дни недели', html:`
+<p>Чтобы сказать «в понедельник», окончание <b>-is</b> меняется на <b>-į</b>:</p>
+<table><tr><th>День</th><th>Когда?</th></tr>
+<tr><td><span class="lt">pirmãdienis</span></td><td><span class="lt">pirmãdienį</span> — в понедельник</td></tr>
+<tr><td><span class="lt">antrãdienis</span></td><td><span class="lt">antrãdienį</span> — во вторник</td></tr>
+<tr><td><span class="lt">penktãdienis</span></td><td><span class="lt">penktãdienį</span> — в пятницу</td></tr></table>
+<p>Названия дней — это просто «первый день», «второй день»: pirm- (первый), antr- (второй), treči- (третий)…</p>`}},
+
+{id:'stotis', t:'Stotyjè', ru:'Билет на автобус', icon:'bus', items:[
+ {lt:'Kur̃ važiúojate?', ru:'Куда едете?', u:1},
+ {lt:'Víeną bìlietą į Kaũną, prašaũ.', ru:'Один билет в Каунас, пожалуйста.', n:'į — «в» (куда). Kaũnas → į Kaũną.'},
+ {lt:'Į Klaipė́dą.', ru:'В Клайпеду.'},
+ {lt:'Į víeną pùsę.', ru:'В одну сторону.'},
+ {lt:'Į abì pusès.', ru:'Туда и обратно.', n:'Дословно «в обе стороны».'},
+ {lt:'Kadà išvỹksta autobùsas?', ru:'Когда отправляется автобус?'},
+ {lt:'Dešim̃tą vãlandą.', ru:'В десять часов.', u:1}
+], rule:{t:'Į — куда?', ru:'Направление', html:`
+<p>«Куда?» — предлог <span class="lt">į</span> и падеж «что?», как в русском «в Каунас, в Клайпеду»:</p>
+<table><tr><th>Город</th><th>Куда?</th></tr>
+<tr><td><span class="lt">Kaũnas</span></td><td><span class="lt">į Kaũną</span></td></tr>
+<tr><td><span class="lt">Klaipė́da</span></td><td><span class="lt">į Klaipė́dą</span></td></tr>
+<tr><td><span class="lt">Vìlnius</span></td><td><span class="lt">į Vìlnių</span></td></tr></table>
+<p>Признак этого падежа — «хвостик» в конце: -ą, -ų, -į, -ę.</p>`}},
+
+{id:'apie', t:'Apiẽ savè', ru:'Рассказ о себе (экзамен)', icon:'talk', items:[
+ {lt:'Kur̃ jū̃s gyvẽnate?', ru:'Где вы живёте?', u:1},
+ {lt:'Àš gyvenù Vìlniuje.', ru:'Я живу в Вильнюсе.', n:'Где? Vìlnius → Vìlniuje, Kaũnas → Kaunè.'},
+ {lt:'Ar̃ tùrite šeĩmą?', ru:'У вас есть семья?', u:1},
+ {lt:'Turiù sū́nų.', ru:'У меня есть сын.', n:'Дословно «имею сына»: sūnùs → sū́nų.'},
+ {lt:'Turiù dùkterį.', ru:'У меня есть дочь.'},
+ {lt:'Turiù výrą.', ru:'У меня есть муж.'},
+ {lt:'Turiù žmõną.', ru:'У меня есть жена.'},
+ {lt:'Ką̃ mė́gstate veĩkti laisvãlaikiu?', ru:'Что вы любите делать в свободное время?', u:1},
+ {lt:'Mėgstù skaitýti.', ru:'Я люблю читать.'},
+ {lt:'Mėgstù vaikščióti.', ru:'Я люблю гулять.'},
+ {lt:'Nes àš gyvenù Lietuvojè.', ru:'Потому что я живу в Литве.', n:'nes — «потому что».'}
+], rule:{t:'Turė́ti — иметь', ru:'«У меня есть»', html:`
+<p>Вместо «у меня есть» литовцы говорят «я имею» — <span class="lt">turiù</span>. После него — падеж «кого? что?»:</p>
+<table><tr><th>Кто?</th><th>Turiù…</th></tr>
+<tr><td><span class="lt">sūnùs</span> — сын</td><td><span class="lt">turiù sū́nų</span></td></tr>
+<tr><td><span class="lt">duktė̃</span> — дочь</td><td><span class="lt">turiù dùkterį</span></td></tr>
+<tr><td><span class="lt">výras</span> — муж</td><td><span class="lt">turiù výrą</span></td></tr>
+<tr><td><span class="lt">žmonà</span> — жена</td><td><span class="lt">turiù žmõną</span></td></tr></table>`}}
 ],
 
 scenes: [
