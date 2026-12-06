@@ -1,0 +1,409 @@
+{
+const C = window.CONTENT;
+const view = document.getElementById('view');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- текст, ударения, слоги ---------- */
+const strip = s => s.normalize('NFD').replace(/[̀́̃]/g, '').normalize('NFC');
+const norm = s => strip(s).toLowerCase().replace(/[.,!?;:–—…"«»()]/g, ' ').replace(/\s+/g, ' ').trim();
+const loose = s => norm(s).normalize('NFD').replace(/\p{M}/gu, '').normalize('NFC');
+const rx = s => new RegExp('^' + s.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '([^ ]+)') + '$');
+const lev = (a, b) => { const m = [...Array(b.length + 1).keys()]; for (let i = 1; i <= a.length; i++) { let p = m[0]; m[0] = i; for (let j = 1; j <= b.length; j++) { const t = m[j]; m[j] = Math.min(m[j] + 1, m[j - 1] + 1, p + (a[i - 1] === b[j - 1] ? 0 : 1)); p = t; } } return m[b.length]; };
+const clusters = s => { const o = []; for (const ch of s.normalize('NFD')) { if (/\p{M}/u.test(ch) && o.length) o[o.length - 1] += ch; else o.push(ch); } return o; };
+const toneOf = c => c.includes('́') ? 'ta' : c.includes('̃') ? 'tc' : c.includes('̀') ? 'tg' : '';
+function L(s, force) {
+  return clusters(s).map(c => { const k = toneOf(c); if (!k) return esc(c.normalize('NFC'));
+    return (S.showStress || force) ? `<b class="${k}">${esc(c.normalize('NFC'))}</b>` : esc(strip(c)); }).join('');
+}
+const isV = c => 'aeiouy'.includes(c[0].toLowerCase());
+function sylls(w) {
+  const units = [];
+  for (const c of clusters(w)) { const t = isV(c) ? 'v' : 'c'; const u = units[units.length - 1]; if (u && u.t === t) u.s.push(c); else units.push({t, s:[c]}); }
+  const out = []; let pre = '';
+  units.forEach((u, i) => {
+    if (u.t === 'v') { out.push(pre + u.s.join('')); pre = ''; return; }
+    if (!out.length) { pre += u.s.join(''); return; }
+    if (i === units.length - 1) { out[out.length - 1] += u.s.join(''); return; }
+    if (u.s.length >= 2) { out[out.length - 1] += u.s.slice(0, -1).join(''); pre = u.s[u.s.length - 1]; } else pre = u.s.join('');
+  });
+  if (pre) out.push(pre);
+  return out.map(s => s.normalize('NFC'));
+}
+const stressIdx = sy => sy.findIndex(s => /[̀́̃]/.test(s.normalize('NFD')));
+
+/* ---------- состояние ---------- */
+const KEY = 'gintaras-v1';
+const blank = () => ({name:'', amber:0, days:{}, streak:0, last:null, freezes:0, stars:{}, cards:{}, stressBest:0, goal:30, newPerDay:7, newDays:{}, showStress:true, showRu:true, badges:[]});
+let S = blank();
+try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) S = Object.assign(blank(), s); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const day = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const dayDiff = (a, b) => Math.round((new Date(b + 'T12:00') - new Date(a + 'T12:00')) / 864e5);
+const nm = () => (S.name || 'Ona').split(' ')[0];
+const fill = v => v.replace(/\*/g, nm());
+const level = () => Math.floor(S.amber / 150) + 1;
+
+function touchStreak() {
+  const t = day();
+  if (S.last === t) return;
+  const gap = S.last ? dayDiff(S.last, t) : 99;
+  if (gap === 1) S.streak++;
+  else if (gap === 2 && S.freezes > 0) { S.freezes--; S.streak++; toast('Заморозка спасла серию дней'); }
+  else S.streak = 1;
+  if (S.streak > 0 && S.streak % 7 === 0 && S.freezes < 2) { S.freezes++; toast('Новая заморозка серии: можно пропустить один день'); }
+  S.last = t;
+}
+function earn(n) {
+  S.amber += n; const t = day(); S.days[t] = (S.days[t] || 0) + n;
+  touchStreak(); save(); checkBadges(); head();
+}
+const streakAlive = () => S.last && dayDiff(S.last, day()) <= (S.freezes > 0 ? 2 : 1);
+
+/* ---------- слова и интервальные повторения ---------- */
+const WORDS = []; C.topics.forEach(t => t.words.forEach((w, i) => WORDS.push({id:t.id + i, lt:w[0], ru:w[1], topic:t.id})));
+const W = Object.fromEntries(WORDS.map(w => [w.id, w]));
+const now = () => Date.now();
+const dueIds = () => Object.keys(S.cards).filter(id => W[id] && S.cards[id].due <= now());
+const learned = () => Object.values(S.cards).filter(c => c.ivl >= 7).length;
+const newLeft = () => Math.max(0, S.newPerDay - (S.newDays[day()] || 0));
+function rate(id, g) {
+  const c = S.cards[id] || (S.cards[id] = {due:0, ivl:0, ease:2.5, reps:0});
+  const D = 864e5;
+  if (g === 0) { c.reps = 0; c.ivl = 0; c.ease = Math.max(1.3, c.ease - .2); c.due = now() + 6e5; return; }
+  if (c.reps === 0) c.ivl = [0, .5, 1, 4][g];
+  else if (c.reps === 1) c.ivl = [0, 1.5, 3, 7][g];
+  else c.ivl = Math.round(c.ivl * [0, 1.2, c.ease, c.ease * 1.3][g] * 10) / 10;
+  c.ease = Math.max(1.3, c.ease + [0, -.15, 0, .15][g]); c.reps++; c.due = now() + c.ivl * D;
+}
+
+/* ---------- озвучка ---------- */
+let voice = null;
+function loadVoice() { try { voice = speechSynthesis.getVoices().find(v => /^lt/i.test(v.lang)) || null; } catch (e) { voice = null; } }
+if ('speechSynthesis' in window) { loadVoice(); speechSynthesis.onvoiceschanged = () => { loadVoice(); render(); }; }
+function speak(t) { if (!voice) return; try { const u = new SpeechSynthesisUtterance(strip(t)); u.voice = voice; u.lang = voice.lang; u.rate = .85; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {} }
+const SPK = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
+const sayBtn = t => voice ? `<button class="say" data-act="say" data-t="${esc(t)}" aria-label="Послушать">${SPK}</button>` : '';
+
+/* ---------- значки ---------- */
+const BADGES = [
+  {id:'scene1', t:'Первый разговор', d:'Пройти любую сцену', ok:() => Object.keys(S.stars).length >= 1},
+  {id:'stars3', t:'Без ошибок', d:'Пройти сцену на три звезды', ok:() => Object.values(S.stars).some(v => v === 3)},
+  {id:'allscenes', t:'Вся дорога', d:'Пройти все сцены', ok:() => C.scenes.every(s => S.stars[s.id])},
+  {id:'streak3', t:'Три дня подряд', d:'Заниматься 3 дня подряд', ok:() => S.streak >= 3},
+  {id:'streak7', t:'Неделя', d:'Заниматься 7 дней подряд', ok:() => S.streak >= 7},
+  {id:'words25', t:'25 слов', d:'Начать учить 25 слов', ok:() => Object.keys(S.cards).length >= 25},
+  {id:'learned50', t:'50 выучено', d:'Довести 50 слов до «выучено»', ok:() => learned() >= 50},
+  {id:'stress10', t:'Слух на ударение', d:'10 из 10 в игре на ударение', ok:() => S.stressBest >= 10},
+  {id:'amber500', t:'Горсть янтаря', d:'Собрать 500 янтаря', ok:() => S.amber >= 500}
+];
+function checkBadges() { BADGES.forEach(b => { if (!S.badges.includes(b.id) && b.ok()) { S.badges.push(b.id); save(); toast('Новый значок: ' + b.t); } }); }
+let toastT;
+function toast(msg) { const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 2800); }
+
+/* ---------- иконки ---------- */
+const ICON = {
+  home:'<path d="M4 11 12 4l8 7v9H4z" fill="var(--i1)"/><path d="M10 20v-5h4v5" fill="var(--i2)"/><path d="M2.5 11.5 12 3l9.5 8.5" stroke="var(--i3)" stroke-width="2" fill="none" stroke-linecap="round"/>',
+  cup:'<path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z" fill="var(--i1)"/><path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16" stroke="var(--i3)" stroke-width="2" fill="none"/><path d="M8 3c0 2 2 2 2 4M12 3c0 2 2 2 2 4" stroke="var(--i2)" stroke-width="1.8" fill="none" stroke-linecap="round"/>',
+  basket:'<path d="M3 10h18l-2 9H5z" fill="var(--i1)"/><path d="M7 10l4-6M17 10l-4-6" stroke="var(--i3)" stroke-width="2" stroke-linecap="round"/><path d="M8 13v3M12 13v3M16 13v3" stroke="var(--i2)" stroke-width="2" stroke-linecap="round"/>',
+  apple:'<path d="M12 7c-3-2-8-1-8 5 0 5 3 9 5.5 9 1.2 0 1.6-.6 2.5-.6s1.3.6 2.5.6C17 21 20 17 20 12c0-6-5-7-8-5z" fill="var(--i1)"/><path d="M12 7c0-2 1-4 3-4" stroke="var(--i3)" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M13 5c2-1 4 0 4 0s-1 2-4 1z" fill="var(--i2)"/>',
+  cross:'<rect x="3" y="3" width="18" height="18" rx="5" fill="var(--i1)"/><path d="M10 7h4v3h3v4h-3v3h-4v-3H7v-4h3z" fill="var(--i2)"/>',
+  clip:'<rect x="5" y="4" width="14" height="17" rx="3" fill="var(--i1)"/><rect x="9" y="2.5" width="6" height="4" rx="1.5" fill="var(--i3)"/><path d="M8.5 11h7M8.5 14.5h7M8.5 18h4" stroke="var(--i2)" stroke-width="2" stroke-linecap="round"/>',
+  bus:'<rect x="4" y="3" width="16" height="15" rx="4" fill="var(--i1)"/><rect x="6.5" y="6" width="11" height="5" rx="1.5" fill="var(--i2)"/><circle cx="8" cy="15" r="1.4" fill="var(--i3)"/><circle cx="16" cy="15" r="1.4" fill="var(--i3)"/><path d="M7 18v2.5M17 18v2.5" stroke="var(--i3)" stroke-width="2.4" stroke-linecap="round"/>',
+  talk:'<path d="M3 6a3 3 0 0 1 3-3h9a3 3 0 0 1 3 3v5a3 3 0 0 1-3 3H9l-4 3v-3.3A3 3 0 0 1 3 11z" fill="var(--i1)"/><path d="M10 17h5l4 3v-3a3 3 0 0 0 2-3V10" stroke="var(--i3)" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M7 8.5h7" stroke="var(--i2)" stroke-width="2" stroke-linecap="round"/>'
+};
+const icon = (k, cls = 'si') => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
+const MASCOT = (mood = 'happy', size = 72) => `<svg class="mascot" width="${size}" height="${size}" viewBox="0 0 80 80" aria-hidden="true">
+<defs><radialGradient id="mg${size}" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffe2a3"/><stop offset=".55" stop-color="#f5ac2e"/><stop offset="1" stop-color="#c9740c"/></radialGradient></defs>
+<ellipse cx="40" cy="74" rx="20" ry="3.5" fill="#000" opacity=".1"/>
+<path d="M40 6C27 20 15 33 15 47a25 25 0 0 0 50 0C65 33 53 20 40 6z" fill="url(#mg${size})"/>
+<path d="M28 30c2-5 6-10 10-14" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".7" fill="none"/>
+<circle cx="31" cy="47" r="3.6" fill="#3a2306"/><circle cx="49" cy="47" r="3.6" fill="#3a2306"/>
+<circle cx="32.2" cy="45.8" r="1.2" fill="#fff"/><circle cx="50.2" cy="45.8" r="1.2" fill="#fff"/>
+${mood === 'happy' ? '<path d="M33 56c4 4 10 4 14 0" stroke="#3a2306" stroke-width="3" fill="none" stroke-linecap="round"/>' : '<path d="M34 57h12" stroke="#3a2306" stroke-width="3" stroke-linecap="round"/>'}
+<circle cx="25" cy="54" r="3.5" fill="#ff8a65" opacity=".45"/><circle cx="55" cy="54" r="3.5" fill="#ff8a65" opacity=".45"/></svg>`;
+const AMBER = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C7.5 7 5 10.5 5 14a7 7 0 0 0 14 0c0-3.5-2.5-7-7-12z" fill="#f5ac2e"/><path d="M9.5 12c0-2 1-3.6 2.5-5" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" opacity=".8"/></svg>';
+const FLAME = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-3-1-6 1-9z" fill="#ef6c3a"/><path d="M12 13c1.5 1.5 3 2.5 3 4.5a3 3 0 0 1-6 0c0-1.5 1-2.5 3-4.5z" fill="#ffd27a"/></svg>';
+const stars = n => `<span class="stars" aria-label="${n} из 3">${'★'.repeat(n)}<span class="dim">${'★'.repeat(3 - n)}</span></span>`;
+
+/* ---------- шапка и навигация ---------- */
+function head() {
+  document.getElementById('amber').textContent = S.amber;
+  document.getElementById('streak').textContent = streakAlive() ? S.streak : 0;
+}
+const ROUTES = ['today', 'path', 'stress', 'words', 'grammar', 'me'];
+const route = () => { const h = location.hash.slice(1); return ROUTES.includes(h) ? h : 'today'; };
+let session = null;
+function render() {
+  head();
+  document.body.classList.toggle('in-session', !!session);
+  if (session) { view.innerHTML = SES[session.type](); afterSession(); return; }
+  const r = route();
+  document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-current', t.dataset.r === r ? 'page' : 'false'));
+  view.innerHTML = SCR[r]();
+  view.querySelectorAll('.lt').forEach(el => { if (!el.dataset.done) { el.innerHTML = L(el.textContent); el.dataset.done = 1; } });
+}
+window.addEventListener('hashchange', () => { session = null; render(); scrollTo(0, 0); });
+
+/* ---------- экраны ---------- */
+const nextScene = () => C.scenes.find(s => !S.stars[s.id]) || [...C.scenes].sort((a, b) => (S.stars[a.id] || 0) - (S.stars[b.id] || 0))[0];
+const ring = (v, max) => { const p = Math.min(1, v / max), r = 34, c = 2 * Math.PI * r;
+  return `<svg class="ring" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="${r}" class="rbg"/><circle cx="42" cy="42" r="${r}" class="rfg" stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - p)}"/></svg>`; };
+
+const SCR = {
+today() {
+  const t = S.days[day()] || 0, sc = nextScene(), due = dueIds().length, nl = newLeft();
+  const g = C.grammar[Math.floor(new Date() / 864e5) % C.grammar.length];
+  const greet = S.name ? `Lãbas, ${esc(S.name)}!` : 'Lãbas!';
+  return `
+  <section class="hero">
+    <div class="hero-t">${MASCOT()}<div><h1 class="lt">${greet}</h1><p>${t >= S.goal ? 'Цель на сегодня выполнена. Puikù!' : 'Немного литовского каждый день — и экзамен будет не страшен.'}</p></div></div>
+    <div class="goal">${ring(t, S.goal)}<div><b>${t} / ${S.goal}</b><span>янтаря сегодня</span></div>
+      <div class="sk">${FLAME}<b>${streakAlive() ? S.streak : 0}</b><span>${S.freezes ? `дней · заморозок ${S.freezes}` : 'дней подряд'}</span></div></div>
+  </section>
+  ${S.name ? '' : `<section class="card ask"><label for="nm"><b>Как вас зовут?</b><span>Имя нужно для диалогов: «Màno var̃das …»</span></label><div class="row"><input id="nm" placeholder="Например, Olga" autocomplete="given-name"><button class="btn" data-act="setname">Сохранить</button></div></section>`}
+  <h2 class="sh">На сегодня</h2>
+  <button class="card task" data-act="scene" data-id="${sc.id}"><span class="tico">${icon(sc.icon)}</span><span><small>Разговор</small><b class="lt">${esc(sc.t)}</b><em>${esc(sc.ru)}</em></span>${stars(S.stars[sc.id] || 0)}</button>
+  <button class="card task" data-act="words"><span class="tico words">${due + nl}</span><span><small>Слова</small><b>${due ? `Повторить: ${due}` : 'Повторений нет'}${nl ? ` · новых: ${nl}` : ''}</b><em>${learned()} выучено из ${WORDS.length}</em></span></button>
+  <button class="card task" data-act="stress" data-mode="where"><span class="tico acc">á</span><span><small>Игра</small><b>Где ударение?</b><em>10 слов · лучший результат ${S.stressBest}/10</em></span></button>
+  <h2 class="sh">Правило дня</h2>
+  <details class="card rule"><summary><b class="lt">${esc(g.t)}</b> · ${esc(g.ru)}</summary><div class="rb">${g.html}</div></details>`;
+},
+path() {
+  return `<h1 class="pt lt">Kẽlias</h1><p class="lead">Сцены из жизни: от знакомства с соседкой до рассказа о себе на экзамене. Проходить можно в любом порядке.</p>` +
+  C.chapters.map((ch, ci) => `<section class="chap"><div class="chh"><span class="chn">${ci + 1}</span><div><b class="lt">${esc(ch.t)}</b><span>${esc(ch.ru)}</span></div></div>
+   <div class="trail">${ch.scenes.map((id, i) => { const s = C.scenes.find(x => x.id === id), st = S.stars[id] || 0, nx = nextScene().id === id;
+     return `<button class="node ${i % 2 ? 'r' : 'l'} ${st ? 'done' : ''} ${nx ? 'next' : ''}" data-act="scene" data-id="${id}"><span class="disc">${icon(s.icon, 'ni')}</span><span class="nl"><b class="lt">${esc(s.t)}</b><em>${esc(s.ru)}</em>${stars(st)}</span></button>`; }).join('')}</div></section>`).join('');
+},
+stress() {
+  return `<h1 class="pt lt">Kir̃tis</h1><p class="lead">Ударение в литовском свободное, поэтому его тренируем отдельно. Слова берутся из вашего словаря.</p>
+  <button class="card game" data-act="stress" data-mode="where"><span class="gbig">lab<b class="tg">à</b></span><span><b>Где ударение?</b><em>Нажмите на ударный слог. 10 слов, серия даёт бонус.</em></span></button>
+  <button class="card game" data-act="stress" data-mode="tone"><span class="gbig">l<b class="tc">ã</b>bas</span><span><b>Какой тон?</b><em>Ударный слог уже выделен — выберите тип: акут, циркумфлекс или краткий.</em></span></button>
+  <div class="card soft"><b>Лучший результат: ${S.stressBest} из 10</b></div>
+  <details class="card rule" open><summary><b>Как читать знаки</b></summary><div class="rb">${C.grammar.find(g => g.id === 'kirtis').html}</div></details>`;
+},
+words() {
+  if (wordsTopic) { const t = C.topics.find(x => x.id === wordsTopic);
+    return `<button class="back" data-act="topic" data-id="">← Все темы</button><h1 class="pt lt">${esc(t.t)}</h1><p class="lead">${esc(t.ru)}</p>
+    <button class="btn big" data-act="words" data-topic="${t.id}">Учить эту тему</button>
+    <ul class="wl">${t.words.map((w, i) => { const c = S.cards[t.id + i]; const st = !c ? 'new' : c.ivl >= 7 ? 'ok' : 'lrn';
+      return `<li><span class="dot ${st}" title="${st === 'new' ? 'новое' : st === 'ok' ? 'выучено' : 'учится'}"></span><b>${L(w[0])}</b>${sayBtn(w[0])}<span>${esc(w[1])}</span></li>`; }).join('')}</ul>`; }
+  const due = dueIds().length;
+  return `<h1 class="pt lt">Žõdžiai</h1><p class="lead">Карточки повторяются тогда, когда вы начинаете их забывать. Каждый день — повторения и несколько новых слов.</p>
+  <div class="stats"><div><b>${learned()}</b><span>выучено</span></div><div><b>${Object.keys(S.cards).length - learned()}</b><span>учится</span></div><div><b>${due}</b><span>повторить</span></div></div>
+  <button class="btn big" data-act="words">${due ? `Повторить ${due} и новые` : newLeft() ? 'Учить новые слова' : 'На сегодня всё — можно ещё'}</button>
+  <h2 class="sh">Темы</h2><div class="topics">${C.topics.map(t => { const n = t.words.length, k = t.words.filter((w, i) => S.cards[t.id + i]).length;
+    return `<button class="card tp" data-act="topic" data-id="${t.id}"><b class="lt">${esc(t.t)}</b><em>${esc(t.ru)}</em><span class="pbar"><i style="width:${Math.round(k / n * 100)}%"></i></span><small>${k} из ${n}</small></button>`; }).join('')}</div>`;
+},
+grammar() {
+  return `<h1 class="pt lt">Gramãtika</h1><p class="lead">Короткие правила с опорой на русский. Всё, что встречается в сценах.</p>` +
+  C.grammar.map(g => `<details class="card rule"><summary><b class="lt">${esc(g.t)}</b> · ${esc(g.ru)}</summary><div class="rb">${g.html}</div></details>`).join('');
+},
+me() {
+  const got = S.badges.length;
+  return `<div class="hero me">${MASCOT('happy', 64)}<div><h1>${esc(S.name || 'Мой профиль')}</h1><p>Уровень ${level()} · ${S.amber} янтаря · до следующего ${150 - S.amber % 150}</p></div></div>
+  <div class="stats"><div><b>${streakAlive() ? S.streak : 0}</b><span>дней подряд</span></div><div><b>${Object.keys(S.stars).length}/${C.scenes.length}</b><span>сцен</span></div><div><b>${learned()}</b><span>слов выучено</span></div></div>
+  <h2 class="sh">Значки · ${got} из ${BADGES.length}</h2>
+  <div class="badges">${BADGES.map(b => `<div class="bd ${S.badges.includes(b.id) ? 'on' : ''}">${AMBER}<b>${esc(b.t)}</b><span>${esc(b.d)}</span></div>`).join('')}</div>
+  <h2 class="sh">Экзамен A2 на ПМЖ</h2>
+  <div class="card rb">
+   <p>Для постоянного вида на жительство нужен экзамен по литовскому языку на уровне A2. Обычно он проверяет четыре навыка: аудирование, чтение, письмо и говорение. Точный формат, даты и регистрацию уточняйте на сайте Национального агентства образования: <a href="https://www.nsa.smm.lt" target="_blank" rel="noopener">nsa.smm.lt</a>.</p>
+   <p><b>Как готовиться здесь:</b> говорение — сцены, особенно «Apiẽ savè»; письмо — режим «Написать» в диалогах; лексика и чтение — «Слова» и «Правила»; произношение — «Ударение».</p></div>
+  <h2 class="sh">Настройки</h2>
+  <div class="card set">
+   <label>Имя<input id="nm" value="${esc(S.name)}" placeholder="Например, Olga"></label>
+   <label>Цель в день<select id="goal">${[20, 30, 50, 80].map(v => `<option ${S.goal === v ? 'selected' : ''} value="${v}">${v} янтаря</option>`).join('')}</select></label>
+   <label>Новых слов в день<select id="npd">${[5, 7, 10, 15].map(v => `<option ${S.newPerDay === v ? 'selected' : ''} value="${v}">${v}</option>`).join('')}</select></label>
+   <label class="chk"><input type="checkbox" id="ss" ${S.showStress ? 'checked' : ''}> Показывать ударения</label>
+   <label class="chk"><input type="checkbox" id="sr" ${S.showRu ? 'checked' : ''}> Показывать перевод в диалогах</label>
+   <button class="btn" data-act="saveset">Сохранить</button></div>
+  <h2 class="sh">Резервная копия</h2>
+  <div class="card set"><p class="mut">Прогресс хранится на этом телефоне. Скопируйте код, чтобы перенести его на другое устройство.</p>
+   <div class="row"><button class="btn ghost" data-act="copy">Скопировать код</button></div>
+   <textarea id="bk" rows="3" placeholder="Вставьте сюда код прогресса"></textarea>
+   <div class="row"><button class="btn ghost" data-act="restore">Восстановить</button><button class="btn ghost warn" data-act="reset">${resetArm ? 'Точно стереть всё?' : 'Начать заново'}</button></div></div>
+  <p class="legend">Ударения расставлены по словарным нормам. Если преподаватель поправит какое-то слово, верьте преподавателю.</p>`;
+}
+};
+let wordsTopic = '', resetArm = false;
+
+/* ---------- сессии ---------- */
+const SES = {};
+function closeBtn(label) { return `<div class="sbar"><button class="x" data-act="close" aria-label="Закрыть">✕</button><div class="prog"><i style="width:${Math.round(label * 100)}%"></i></div><span class="sam">${AMBER}${S.amber}</span></div>`; }
+
+/* диалог */
+function depth(sc) { const f = id => id == null ? 0 : 1 + Math.max(...sc.steps[id].opts.map(o => f(o.next))); return f(sc.start); }
+function startScene(id) {
+  const sc = C.scenes.find(s => s.id === id);
+  session = {type:'dialog', sc, log:[], mist:0, earned:0, done:false, mode:'tiles', turns:0, max:depth(sc), picked:[], tiles:[], first:true, hint:0};
+  goStep(sc.start);
+}
+function goStep(id) {
+  const s = session;
+  if (id == null) {
+    s.done = true; const st = s.mist === 0 ? 3 : s.mist <= 2 ? 2 : 1;
+    const bonus = st * 5; s.earned += bonus; S.stars[s.sc.id] = Math.max(S.stars[s.sc.id] || 0, st); s.stars = st; earn(bonus); s.step = null; render(); return;
+  }
+  s.step = s.sc.steps[id]; s.first = true; s.hint = 0; s.turns++;
+  s.log.push({who:'npc', lt:s.step.npc, ru:s.step.ru});
+  const w = [], has = x => w.some(y => y.toLowerCase() === x.toLowerCase());
+  s.step.opts.forEach(o => fill(o.say[0]).replace(/[.,!?]/g, '').split(' ').forEach(x => { if (x && !has(x)) w.push(x); }));
+  (s.step.dis || []).forEach(x => { if (!has(x)) w.push(x); });
+  for (let i = w.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [w[i], w[j]] = [w[j], w[i]]; }
+  s.tiles = w; s.picked = [];
+  render(); speak(s.step.npc);
+}
+SES.dialog = () => {
+  const s = session, sc = s.sc;
+  const chat = s.log.map(m => {
+    if (m.who === 'sys') return `<div class="sys ${m.cls || ''}">${m.html}</div>`;
+    const npc = m.who === 'npc';
+    return `<div class="msg ${npc ? 'npc' : 'me'}">${npc ? `<div class="who"><span>${L(sc.who)}</span>${sayBtn(m.lt)}</div>` : ''}<div class="lt2">${L(m.lt)}</div>${npc && S.showRu && m.ru ? `<div class="ru">${esc(m.ru)}</div>` : ''}</div>`; }).join('');
+  let tray;
+  if (s.done) {
+    const i = C.scenes.indexOf(sc), nx = C.scenes[(i + 1) % C.scenes.length];
+    tray = `<div class="tray fin">${MASCOT(s.stars > 1 ? 'happy' : 'calm', 84)}<div class="bigstars">${stars(s.stars)}</div><p><b>Сцена пройдена!</b> Ошибок: ${s.mist}. Янтаря: +${s.earned}</p>
+      <div class="row c"><button class="btn ghost" data-act="scene" data-id="${sc.id}">Ещё раз</button><button class="btn" data-act="scene" data-id="${nx.id}">Дальше: ${L(nx.t)}</button></div></div>`;
+  } else {
+    const body = s.mode === 'tiles'
+      ? `<div class="built">${s.picked.map((t, i) => `<button class="tile" data-act="unpick" data-i="${i}">${L(t)}</button>`).join('')}</div>
+         <div class="tiles">${s.tiles.map((t, i) => `<button class="tile" data-act="pick" data-i="${i}" ${s.picked.includes(t) ? 'disabled' : ''}>${L(t)}</button>`).join('')}</div>`
+      : `<input id="inp" class="inp" autocomplete="off" autocapitalize="sentences" spellcheck="false" placeholder="Пишите по-литовски, ударения не нужны">
+         <div class="keys">${'ą č ę ė į š ų ū ž'.split(' ').map(k => `<button data-act="key" data-k="${k}">${k}</button>`).join('')}</div>`;
+    tray = `<div class="tray"><p class="task">${esc(s.step.task)}</p>
+      <div class="seg"><button data-act="mode" data-m="tiles" aria-pressed="${s.mode === 'tiles'}">Из слов</button><button data-act="mode" data-m="write" aria-pressed="${s.mode === 'write'}">Написать</button></div>
+      ${body}<div class="row"><button class="btn" data-act="check">Проверить</button><button class="btn ghost" data-act="hint">Подсказка</button></div></div>`;
+  }
+  return `<div class="ses">${closeBtn(s.done ? 1 : (s.turns - 1) / s.max)}<div class="stitle">${icon(sc.icon)}<b>${L(sc.t)}</b><span>${esc(sc.ru)}</span></div><div class="chat" id="chat">${chat}</div>${tray}</div>`;
+};
+function dsys(html, cls) { session.log.push({who:'sys', html, cls}); }
+function dfail() { if (session.first) session.mist++; session.first = false; session.picked = []; }
+function dcheck(input) {
+  const s = session, st = s.step, ni = norm(input), li = loose(input);
+  if (!ni) return;
+  const put = (v, m) => m && m[1] ? v.replace('*', m[1][0].toUpperCase() + m[1].slice(1)) : fill(v);
+  for (const o of st.opts) for (const v of o.say) { const m = ni.match(rx(norm(v))); if (m) return dok(o, put(v, m), false); }
+  for (const e of st.err || []) if (e.re.test(ni) || e.re.test(li)) { dfail(); dsys(`<b>Не совсем.</b> ${L(e.tip)}`, 'bad'); return render(); }
+  for (const o of st.opts) for (const v of o.say) { const m = li.match(rx(loose(v))); if (m) return dok(o, put(v, m), true); }
+  let best = null, bd = 1e9;
+  for (const o of st.opts) for (const v of o.say) { const d = lev(li, loose(fill(v))); if (d < bd) { bd = d; best = v; } }
+  dfail();
+  if (bd <= Math.max(2, Math.round(li.length * .2))) dsys(`<b>Почти!</b> Сравните: <span class="lt2">${L(fill(best))}</span>`, 'bad');
+  else dsys('Не понял(а) ответ. Попробуйте ещё раз или нажмите «Подсказка».', 'bad');
+  render();
+}
+function dok(o, v, lettersOff) {
+  const s = session, pts = s.first ? 10 : 3;
+  s.earned += pts; s.log.push({who:'me', lt:v});
+  if (lettersOff) dsys(`<b>Верно!</b> С литовскими буквами: ${L(v)}`, 'good');
+  const n = o.note || s.step.note; if (n) dsys(L(n), 'good');
+  earn(pts); goStep(o.next);
+}
+
+/* слова */
+function startWords(topic) {
+  const due = dueIds().filter(id => !topic || W[id].topic === topic).sort(() => Math.random() - .5).slice(0, 25);
+  const fresh = WORDS.filter(w => !S.cards[w.id] && (!topic || w.topic === topic)).slice(0, topic ? Math.max(newLeft(), 5) : newLeft()).map(w => w.id);
+  const q = [...due, ...fresh];
+  if (!q.length) { toast(topic ? 'В этой теме всё повторено' : 'На сегодня всё. Возвращайтесь завтра!'); return; }
+  session = {type:'words', q, total:q.length, i:0, flip:false, again:{}, earned:0, fresh:new Set(fresh)};
+  render();
+}
+SES.words = () => {
+  const s = session;
+  if (s.i >= s.q.length) return `<div class="ses">${closeBtn(1)}<div class="tray fin">${MASCOT('happy', 84)}<p><b>Готово!</b> Карточек: ${s.total}. Янтаря: +${s.earned}</p><div class="row c"><button class="btn" data-act="close">К словам</button></div></div></div>`;
+  const w = W[s.q[s.i]], isNew = s.fresh.has(w.id) && !S.cards[w.id], c = S.cards[w.id];
+  const ltFirst = isNew || !c || c.reps % 2 === 0;
+  const front = ltFirst ? `<div class="flt">${L(w.lt)}</div>` : `<div class="fru">${esc(w.ru)}</div>`;
+  const back = ltFirst ? `<div class="fru">${esc(w.ru)}</div>` : `<div class="flt">${L(w.lt)}</div>`;
+  const syl = sylls(w.lt.split(' ')[0]);
+  return `<div class="ses">${closeBtn(s.i / s.q.length)}
+   <div class="fc ${s.flip ? 'open' : ''}">${isNew ? '<span class="tagn">новое слово</span>' : ''}<p class="mut">${ltFirst ? 'Что это значит?' : 'Как это по-литовски?'}</p>${front}
+    ${s.flip ? `<hr>${back}${sayBtn(w.lt)}${!w.lt.includes(' ') && syl.length > 1 ? `<p class="syl">${syl.map((x, i) => `<span class="${i === stressIdx(syl) ? 'on' : ''}">${L(x, true)}</span>`).join('<i>·</i>')}</p>` : ''}` : ''}</div>
+   <div class="tray">${s.flip
+     ? `<p class="task">Насколько легко вспомнили?</p><div class="rate"><button data-act="rate" data-g="0">Не помню</button><button data-act="rate" data-g="1">С трудом</button><button data-act="rate" data-g="2">Помню</button><button data-act="rate" data-g="3">Легко</button></div>`
+     : `<button class="btn big" data-act="flip">Показать ответ</button>`}</div></div>`;
+};
+
+/* ударение */
+const POOL = WORDS.filter(w => !/[ …?!,]/.test(w.lt)).map(w => ({...w, sy:sylls(w.lt)})).filter(w => w.sy.length > 1 && stressIdx(w.sy) >= 0);
+function startStress(mode) {
+  const p = [...POOL].sort(() => Math.random() - .5).slice(0, 10);
+  session = {type:'stress', mode, p, i:0, score:0, combo:0, ans:null, earned:0};
+  render();
+}
+const TONE = {ta:['´','Акут','долгий, голос падает'], tc:['˜','Циркумфлекс','долгий, голос нарастает'], tg:['`','Краткий','короткий ударный']};
+SES.stress = () => {
+  const s = session;
+  if (s.i >= s.p.length) {
+    return `<div class="ses">${closeBtn(1)}<div class="tray fin">${MASCOT(s.score >= 7 ? 'happy' : 'calm', 84)}<p class="bign">${s.score} / 10</p><p>${s.score === 10 ? 'Идеально! Tobulai!' : s.score >= 7 ? 'Отличный слух!' : 'Хорошая тренировка. Попробуйте ещё раз.'} Янтаря: +${s.earned}</p>
+     <div class="row c"><button class="btn ghost" data-act="close">Готово</button><button class="btn" data-act="stress" data-mode="${s.mode}">Ещё раунд</button></div></div></div>`;
+  }
+  const w = s.p[s.i], si = stressIdx(w.sy), tn = toneOf(clusters(w.sy[si]).find(c => toneOf(c)) || '');
+  const answered = s.ans !== null;
+  let body;
+  if (s.mode === 'where') {
+    body = `<p class="mut">Где ударение?</p><div class="syls">${w.sy.map((x, i) => { const cls = !answered ? '' : i === si ? 'right' : i === s.ans ? 'wrong' : '';
+      return `<button class="sy ${cls}" data-act="sy" data-i="${i}" ${answered ? 'disabled' : ''}>${answered ? L(x, true) : esc(strip(x))}</button>`; }).join('')}</div>`;
+  } else {
+    body = `<p class="mut">Какой тон у выделенного слога?</p><div class="syls">${w.sy.map((x, i) => `<span class="sy ${i === si ? 'hl' : 'pl'}">${answered ? L(x, true) : esc(strip(x))}</span>`).join('')}</div>
+     <div class="tones">${Object.entries(TONE).map(([k, v]) => `<button class="tn ${answered ? (k === tn ? 'right' : k === s.ans ? 'wrong' : '') : ''}" data-act="tone" data-k="${k}" ${answered ? 'disabled' : ''}><b class="${k}">${v[0]}</b><span>${v[1]}</span><em>${v[2]}</em></button>`).join('')}</div>`;
+  }
+  const fb = answered ? `<div class="sys ${s.last ? 'good' : 'bad'}">${s.last ? `<b>Верно!</b>${s.combo > 1 ? ` Серия ×${s.combo}` : ''}` : '<b>Не угадали.</b>'} ${L(w.lt, true)} — ${esc(w.ru)}${s.mode === 'tone' ? `. ${TONE[tn][1]}: ${TONE[tn][2]}.` : ''}</div>` : '';
+  return `<div class="ses">${closeBtn(s.i / s.p.length)}<div class="stitle"><b>${s.mode === 'where' ? 'Где ударение?' : 'Какой тон?'}</b><span>${s.i + 1} из 10 · очков ${s.score}</span></div>
+   <div class="sgame"><p class="sru">${esc(w.ru)}</p>${body}${sayBtn(w.lt)}${fb}</div>
+   <div class="tray">${answered ? `<button class="btn big" data-act="snext">Дальше</button>` : '<p class="mut c">Выберите ответ</p>'}</div></div>`;
+};
+function stressAnswer(ok, ans) {
+  const s = session; s.ans = ans; s.last = ok;
+  if (ok) { s.score++; s.combo++; const p = 2 + Math.min(s.combo - 1, 3); s.earned += p; earn(p); } else s.combo = 0;
+  render();
+}
+function afterSession() { const c = document.getElementById('chat'); if (c) c.scrollTop = c.scrollHeight; const i = document.getElementById('inp'); if (i) i.focus({preventScroll:true}); }
+
+/* ---------- события ---------- */
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const a = b.dataset.act, s = session;
+  switch (a) {
+    case 'scene': startScene(b.dataset.id); break;
+    case 'words': startWords(b.dataset.topic || ''); break;
+    case 'stress': startStress(b.dataset.mode); break;
+    case 'topic': wordsTopic = b.dataset.id; render(); scrollTo(0, 0); break;
+    case 'close': session = null; render(); break;
+    case 'say': speak(b.dataset.t); break;
+    case 'mode': s.mode = b.dataset.m; s.picked = []; render(); break;
+    case 'pick': s.picked.push(s.tiles[+b.dataset.i]); render(); break;
+    case 'unpick': s.picked.splice(+b.dataset.i, 1); render(); break;
+    case 'key': { const i = document.getElementById('inp'), p = i.selectionStart ?? i.value.length; i.value = i.value.slice(0, p) + b.dataset.k + i.value.slice(i.selectionEnd ?? p); i.focus(); i.setSelectionRange(p + 1, p + 1); break; }
+    case 'check': dcheck(s.mode === 'tiles' ? s.picked.join(' ') : (document.getElementById('inp').value || '')); break;
+    case 'hint': { s.first = false; s.hint++; const v = fill(s.step.opts[0].say[0]);
+      dsys(`Подсказка: <span class="lt2">${s.hint === 1 ? L(v.split(' ').map(w => w.normalize('NFD')[0] + '…').join(' ')) : L(v)}</span>${s.hint === 1 ? ' — нажмите ещё раз, чтобы увидеть целиком' : ''}`); render(); break; }
+    case 'flip': s.flip = true; render(); break;
+    case 'rate': { const g = +b.dataset.g, id = s.q[s.i];
+      if (s.fresh.has(id) && !S.cards[id]) { S.newDays[day()] = (S.newDays[day()] || 0) + 1; }
+      rate(id, g);
+      if (g === 0 && !s.again[id]) { s.again[id] = 1; s.q.push(id); }
+      const p = g === 0 ? 1 : 2; s.earned += p; s.i++; s.flip = false; earn(p); render(); break; }
+    case 'sy': { const i = +b.dataset.i, w = s.p[s.i]; stressAnswer(i === stressIdx(w.sy), i); break; }
+    case 'tone': { const w = s.p[s.i], si = stressIdx(w.sy), tn = toneOf(clusters(w.sy[si]).find(c => toneOf(c))); stressAnswer(b.dataset.k === tn, b.dataset.k); break; }
+    case 'snext': s.i++; s.ans = null;
+      if (s.i >= s.p.length && s.score > S.stressBest) { S.stressBest = s.score; save(); checkBadges(); }
+      render(); break;
+    case 'setname': { const v = document.getElementById('nm').value.trim(); if (v) { S.name = v; save(); render(); } break; }
+    case 'saveset': S.name = document.getElementById('nm').value.trim(); S.goal = +document.getElementById('goal').value; S.newPerDay = +document.getElementById('npd').value;
+      S.showStress = document.getElementById('ss').checked; S.showRu = document.getElementById('sr').checked; save(); toast('Сохранено'); render(); break;
+    case 'copy': { const code = btoa(unescape(encodeURIComponent(JSON.stringify(S))));
+      const done = () => toast('Код скопирован');
+      try { navigator.clipboard.writeText(code).then(done, () => { document.getElementById('bk').value = code; toast('Скопируйте код из поля ниже'); }); } catch (err) { document.getElementById('bk').value = code; toast('Скопируйте код из поля ниже'); } break; }
+    case 'restore': try { const o = JSON.parse(decodeURIComponent(escape(atob(document.getElementById('bk').value.trim())))); S = Object.assign(blank(), o); save(); toast('Прогресс восстановлен'); render(); } catch (err) { toast('Код не подошёл'); } break;
+    case 'reset': if (!resetArm) { resetArm = true; render(); } else { resetArm = false; S = blank(); save(); toast('Прогресс сброшен'); render(); } break;
+  }
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.id === 'inp') { e.preventDefault(); dcheck(e.target.value); }
+  if (e.key === 'Enter' && e.target.id === 'nm' && route() === 'today') { e.preventDefault(); document.querySelector('[data-act=setname]')?.click(); }
+});
+
+render();
+if ('serviceWorker' in navigator && location.protocol === 'https:') { try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {} }
+}
