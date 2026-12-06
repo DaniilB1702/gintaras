@@ -35,7 +35,7 @@ const stressIdx = sy => sy.findIndex(s => /[̀́̃]/.test(s.normalize('NFD')));
 /* Профили: у каждого свой прогресс. Паролей нет — просто выбор «кто занимается». */
 const PROFILES = [{id:'vika', ru:'Вика', lt:'Vika'}, {id:'andrej', ru:'Андрей', lt:'Andrejus'}, {id:'danik', ru:'Даник', lt:'Danikas'}];
 const LEGACY = 'gintaras-v1', WHO = 'gintaras-who', pkey = id => 'gintaras-p-' + id;
-const blank = () => ({name:'', amber:0, days:{}, streak:0, last:null, freezes:0, stars:{}, cards:{}, stressBest:0, lessons:{}, goal:30, newPerDay:7, newDays:{}, showStress:true, showRu:true, badges:[]});
+const blank = () => ({name:'', amber:0, days:{}, streak:0, last:null, freezes:0, stars:{}, cards:{}, stressBest:0, lessons:{}, fm:{}, fmOk:0, goal:30, newPerDay:7, newDays:{}, showStress:true, showRu:true, badges:[]});
 const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 const readP = id => { try { const o = JSON.parse(lsGet(pkey(id)) || 'null'); return o ? Object.assign(blank(), o) : null; } catch (e) { return null; } };
 let who = PROFILES.some(p => p.id === lsGet(WHO)) ? lsGet(WHO) : '';
@@ -204,6 +204,7 @@ const BADGES = [
   {id:'words25', t:'25 слов', d:'Начать учить 25 слов', ok:() => Object.keys(S.cards).length >= 25},
   {id:'learned50', t:'50 выучено', d:'Довести 50 слов до «выучено»', ok:() => learned() >= 50},
   {id:'stress10', t:'Слух на ударение', d:'10 из 10 в игре на ударение', ok:() => S.stressBest >= 10},
+  {id:'forms100', t:'Сто окончаний', d:'100 верных форм в тренажёре окончаний', ok:() => (S.fmOk || 0) >= 100},
   {id:'grammar', t:'Грамматик', d:'Пройти все уроки грамматики', ok:() => GLES.every(l => S.lessons[l.id])},
   {id:'amber500', t:'Горсть янтаря', d:'Собрать 500 янтаря', ok:() => S.amber >= 500}
 ];
@@ -293,6 +294,7 @@ today() {
   ${nx ? `<button class="card task ${pt ? '' : 'hi'}" data-act="lstart" data-id="${nx.id}"><span class="tico">${icon(nx.icon)}</span><span><small>${Object.keys(S.lessons).length ? 'Новый урок' : 'Первый урок'}</small><b class="lt">${esc(nx.t)}</b><em>${esc(nx.ru)}</em><span class="steps">${nx.drills ? 'Правило → Примеры → Упражнения' : `Учим → Правило → Тренировка${sceneOf(nx.id) ? ' → Разговор' : ''}`}</span></span></button>`
      : (pt ? '' : `<button class="card task" data-act="scene" data-id="${sc.id}"><span class="tico">${icon(sc.icon)}</span><span><small>Повторить разговор</small><b class="lt">${esc(sc.t)}</b><em>${esc(sc.ru)}</em></span>${stars(S.stars[sc.id] || 0)}</button>`)}
   <button class="card task" data-act="words"><span class="tico words">${due + nl}</span><span><small>Слова</small><b>${due ? `Повторить: ${due}` : 'Повторений нет'}${nl ? ` · новых: ${nl}` : ''}</b><em>${learned()} выучено из ${WORDS.length}</em></span></button>
+  <button class="card task" data-act="forms" data-set="${weakKeys().length ? 'weak' : 'all'}"><span class="tico">${icon('grid')}</span><span><small>Окончания</small><b>${weakKeys().length ? `Повторить ошибки: ${weakKeys().length}` : 'Тренажёр окончаний'}</b><em>Падежи и времена: 12 заданий</em></span></button>
   <button class="card task" data-act="stress" data-mode="where"><span class="tico acc">á</span><span><small>Игра</small><b>Где ударение?</b><em>10 слов · лучший результат ${S.stressBest}/10</em></span></button>
   <h2 class="sh">Правило дня</h2>
   <details class="card rule"><summary><b class="lt">${esc(g.t)}</b> · ${esc(g.ru)}</summary><div class="rb">${g.html}</div></details>`;
@@ -325,8 +327,13 @@ words() {
     return `<button class="card tp" data-act="topic" data-id="${t.id}"><b class="lt">${esc(t.t)}</b><em>${esc(t.ru)}</em><span class="pbar"><i style="width:${Math.round(k / n * 100)}%"></i></span><small>${k} из ${n}</small></button>`; }).join('')}</div>`;
 },
 grammar() {
-  const gl = id => GLES.find(l => l.rule === id);
+  const gl = id => GLES.find(l => l.rule === id), wk = weakKeys().length;
   return `<h1 class="pt lt">Gramãtika</h1><p class="lead">Короткие правила с опорой на русский и упражнения к ним.</p>
+  <h2 class="sh">Тренажёр окончаний</h2>
+  <p class="mut">Слово и вопрос — вы выбираете или пишете нужную форму. ${F.nouns.length} существительных и ${F.verbs.length} глагола; ошибки возвращаются чаще.</p>
+  <div class="fsets">${FSETS.map(f => `<button class="card fset" data-act="forms" data-set="${f.id}">${icon(f.ic)}<b>${esc(f.t)}</b><em>${esc(f.d)}</em></button>`).join('')}
+   ${wk ? `<button class="card fset hi" data-act="forms" data-set="weak">${icon('cross')}<b>Мои ошибки</b><em>${wk} форм</em></button>` : ''}</div>
+  <h2 class="sh">Правила и упражнения</h2>
   <button class="card game" data-act="drill" data-id="mix"><span class="gbig">${icon('grid', 'ni')}</span><span><b>Смешанная тренировка</b><em>12 заданий: местоимения, глаголы, падежи и предлоги вперемешку</em></span></button>` +
   C.grammar.map(g => { const l = gl(g.id);
     return `<details class="card rule"><summary><b class="lt">${esc(g.t)}</b> · ${esc(g.ru)}${l ? `<span class="gtag">${S.lessons[l.id] ? '✓ ' : ''}упражнения</span>` : ''}</summary><div class="rb">${g.html}</div>
@@ -612,6 +619,99 @@ SES.lesson = () => {
    ${sc ? `<p>Теперь вы готовы к разговору: в нём понадобится всё, что вы только что выучили.</p><div class="row c"><button class="btn ghost" data-act="close">Позже</button><button class="btn" data-act="scene" data-id="${sc.id}">Начать разговор</button></div>`
         : `<div class="row c"><button class="btn ghost" data-act="close">Готово</button>${G ? `<button class="btn" data-act="drill" data-id="${l.id}">Потренироваться ещё</button>` : ''}</div>`}</div></div>`;
 };
+/* ---------- тренажёр окончаний: слово + падеж/лицо → форма ---------- */
+const F = C.forms;
+const CASE = [['Kas?', 'кто? что?'], ['Kõ?', 'кого? чего?'], ['Kám?', 'кому? чему?'], ['Ką̃?', 'кого? что?'], ['Kuõ?', 'кем? чем?'], ['Kur̃?', 'где?']];
+const PERS = ['àš', 'tù', 'jìs, jì, jiẽ', 'mẽs', 'jū̃s'];
+const TENSE = {pres:'сейчас · настоящее', past:'вчера · прошедшее', fut:'завтра · будущее'};
+const FSETS = [
+  {id:'sg', t:'Падежи', d:'единственное число', ic:'grid'},
+  {id:'pl', t:'Падежи', d:'множественное число', ic:'grid'},
+  {id:'pres', t:'Глаголы', d:'настоящее время', ic:'run'},
+  {id:'past', t:'Глаголы', d:'прошедшее время', ic:'clip'},
+  {id:'fut', t:'Глаголы', d:'будущее время', ic:'bus'},
+  {id:'all', t:'Всё', d:'вперемешку', ic:'abc'}];
+function fKeys(set) {
+  const out = [];
+  if (['sg', 'pl', 'all'].includes(set)) F.nouns.forEach(n => ['sg', 'pl'].forEach(num => {
+    if (!n[num] || (set !== 'all' && set !== num)) return;
+    n[num].forEach((f, c) => { if (num === 'sg' && c === 0) return; out.push(`n|${n.lt}|${num}|${c}`); }); }));
+  if (['pres', 'past', 'fut', 'all'].includes(set)) F.verbs.forEach(v => ['pres', 'past', 'fut'].forEach(t => {
+    if (set !== 'all' && set !== t) return; v[t].forEach((f, i) => out.push(`v|${v.lt}|${t}|${i}`)); }));
+  return out;
+}
+const weakKeys = () => Object.keys(S.fm || {}).filter(k => S.fm[k].e > 0 && S.fm[k].r < 2);
+function fItem(key) {
+  const [k, lemma, a, b] = key.split('|'), i = +b;
+  if (k === 'n') { const n = F.nouns.find(x => x.lt === lemma);
+    return {key, lemma, ru:n.ru, kind:'n', num:a, c:i, ans:n[a][i], para:[...n.sg, ...(n.pl || [])], word:n}; }
+  const v = F.verbs.find(x => x.lt === lemma);
+  return {key, lemma, ru:v.ru, kind:'v', t:a, p:i, ans:v[a][i], para:[...v.pres, ...v.past, ...v.fut], word:v};
+}
+function startForms(set) {
+  const fm = S.fm || (S.fm = {});
+  let pool = set === 'weak' ? [...new Set([...weakKeys(), ...fKeys('all')])] : fKeys(set);
+  pool = pool.filter(k => { try { return !!fItem(k).ans; } catch (e) { return false; } });
+  if (!pool.length) return;
+  const weak = shuffle(pool.filter(k => fm[k] && fm[k].e > 0 && fm[k].r < 2)).slice(0, set === 'weak' ? 8 : 5);
+  const rest = shuffle(pool.filter(k => !weak.includes(k)));
+  const keys = [...weak, ...rest].slice(0, 12);
+  const q = shuffle(keys).map(k => { const it = fItem(k), st = fm[k];
+    const typing = st && st.r >= 1;
+    const opts = typing ? null : shuffle([it.ans, ...shuffle([...new Set(it.para.filter(f => norm(f) !== norm(it.ans)))]).filter((f, j, a) => a.findIndex(x => norm(x) === norm(f)) === j).slice(0, 3)]);
+    return {...it, typing, opts, res:null}; });
+  session = {type:'forms', set, q, i:0, earned:0, right:0, total:q.length}; render(); scrollTo(0, 0);
+}
+function fDone(ok, given) {
+  const s = session, e = s.q[s.i]; e.res = ok; e.given = given;
+  if (!e.retry) {
+    const st = S.fm[e.key] || (S.fm[e.key] = {r:0, e:0});
+    if (ok) { st.r++; s.right++; S.fmOk = (S.fmOk || 0) + 1; s.earned += 2; earn(2); }
+    else { st.e++; st.r = 0; save(); s.q.push({...e, res:null, given:null, retry:true, typing:false, opts:e.opts || shuffle([e.ans, ...shuffle([...new Set(e.para.filter(f => norm(f) !== norm(e.ans)))]).slice(0, 3)])}); }
+  }
+  render();
+}
+function fcheck() {
+  const s = session, e = s.q[s.i], i = document.getElementById('inp'); if (!i || e.res != null) return;
+  const v = i.value.trim(); if (!v) { i.focus(); return; }
+  fDone(loose(v) === loose(e.ans), v);
+}
+/* выделяем окончание: общая с начальной формой часть — основа */
+function endHL(lemma, form) {
+  const a = clusters(lemma).map(c => strip(c).toLowerCase()), b = clusters(form);
+  let k = 0; while (k < a.length && k < b.length - 1 && strip(b[k]).toLowerCase() === a[k]) k++;
+  return `${L(b.slice(0, k).join(''))}<span class="endg">${L(b.slice(k).join(''))}</span>`;
+}
+function fTable(e) {
+  if (e.kind === 'n') { const n = e.word;
+    return `<table class="ft"><tr><th></th><th>ед. ч.</th>${n.pl ? '<th>мн. ч.</th>' : ''}</tr>${CASE.map((c, i) => `<tr><td>${esc(c[1])}</td><td class="${e.num === 'sg' && e.c === i ? 'on' : ''}">${endHL(n.lt, n.sg[i])}</td>${n.pl ? `<td class="${e.num === 'pl' && e.c === i ? 'on' : ''}">${endHL(n.lt, n.pl[i])}</td>` : ''}</tr>`).join('')}</table>`; }
+  const v = e.word;
+  return `<table class="ft"><tr><th></th><th>сейчас</th><th>вчера</th><th>завтра</th></tr>${PERS.map((p, i) => `<tr><td>${L(p)}</td>${['pres', 'past', 'fut'].map(t => `<td class="${e.t === t && e.p === i ? 'on' : ''}">${L(v[t][i])}</td>`).join('')}</tr>`).join('')}</table>`;
+}
+SES.forms = () => {
+  const s = session, set = FSETS.find(x => x.id === s.set) || {t:'Мои ошибки', d:'повторение'};
+  const top = p => `${closeBtn(p)}<div class="stitle">${icon('grid')}<b>Окончания</b><span>${esc(set.t)}: ${esc(set.d)}</span></div>`;
+  if (s.i >= s.q.length) {
+    const wk = weakKeys().length;
+    return `<div class="ses">${top(1)}<div class="tray fin">${MASCOT('happy', 84)}<p><b>Готово!</b> С первого раза верно: ${s.right} из ${s.total}. Янтаря: +${s.earned}</p>
+     <p class="mut">${wk ? `Форм с ошибками: ${wk}. Они будут попадаться чаще, пока вы не ответите на них дважды подряд.` : 'Ошибок, которые нужно повторить, нет.'}</p>
+     <div class="row c"><button class="btn ghost" data-act="close">Готово</button><button class="btn" data-act="forms" data-set="${s.set}">Ещё 12</button></div></div></div>`;
+  }
+  const e = s.q[s.i], done = e.res != null;
+  const chip = e.kind === 'n' ? `<span class="lt">${esc(CASE[e.c][0])}</span> ${esc(CASE[e.c][1])} · ${e.num === 'pl' ? '<b>мн. ч.</b>' : 'ед. ч.'}`
+    : `<span class="lt">${esc(PERS[e.p])}</span> · ${esc(TENSE[e.t])}`;
+  const body = e.typing
+    ? (done ? `<div class="typed ${e.res ? 'right' : 'wrong'}">${esc(e.given)}</div>` : `<input id="inp" class="inp" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Форма слова, без ударений">
+       <div class="keys">${'ą č ę ė į š ų ū ž'.split(' ').map(k => `<button data-act="key" data-k="${k}">${k}</button>`).join('')}</div>`)
+    : `<div class="choices">${e.opts.map((o, i) => `<button class="ch lt3 ${done ? (o === e.ans ? 'right' : i === e.sel ? 'wrong' : '') : ''}" data-act="fchoose" data-i="${i}" ${done ? 'disabled' : ''}>${L(o)}</button>`).join('')}</div>`;
+  const fb = done ? `<div class="sys ${e.res ? 'good' : 'bad'}">${e.res ? '<b>Верно!</b>' : '<b>Не совсем.</b> Правильно:'} <span class="lt2 big">${endHL(e.lemma, e.ans)}</span>
+     ${e.res && e.typing && norm(e.given) !== norm(e.ans) ? '<br>Засчитано. Проверьте литовские буквы.' : ''}${!e.res ? '<br>Это задание вернётся в конце.' : ''}
+     <details class="ftd" ${e.res ? '' : 'open'}><summary>Все формы слова</summary>${fTable(e)}</details></div>` : '';
+  const btn = done ? '<button class="btn big" data-act="fnext">Дальше</button>' : e.typing ? '<button class="btn big" data-act="fcheck">Проверить</button>' : '<p class="mut c">Выберите форму</p>';
+  return `<div class="ses">${top(s.i / s.q.length)}<p class="stage">${e.typing ? 'Напишите сами' : 'Выберите'} · ${Math.min(s.i + 1, s.q.length)} из ${s.q.length}</p>
+   <div class="sgame"><div class="fq"><div class="flt sm">${L(e.lemma)}</div><div class="fru">${esc(e.ru)}</div><div class="fchip">${chip}</div></div>${body}${fb}</div><div class="tray">${btn}</div></div>`;
+};
+
 SES.menu = () => {
   const l = session.l, sc = sceneOf(l.id);
   return `<div class="ses">${closeBtn(0)}<div class="menu">${MASCOT('happy', 84)}<h2 class="lt">${esc(l.t)}</h2><p class="mut">${esc(l.ru)}</p>
@@ -633,6 +733,10 @@ document.addEventListener('click', e => {
     case 'lexamples': s.stage = 'learn'; s.i = 0; render(); scrollTo(0, 0); speak(s.l.items[0].lt); break;
     case 'lpractice': startPractice(); break;
     case 'drill': startDrill(b.dataset.id); break;
+    case 'forms': startForms(b.dataset.set); break;
+    case 'fchoose': { const e = s.q[s.i]; e.sel = +b.dataset.i; fDone(e.opts[e.sel] === e.ans, e.opts[e.sel]); break; }
+    case 'fcheck': fcheck(); break;
+    case 'fnext': s.i++; render(); scrollTo(0, 0); break;
     case 'gcheck': gcheck(); break;
     case 'lchoose': { const e = s.ex[s.ei]; e.sel = +b.dataset.i; exDone(e.d ? e.opts[e.sel] === e.d.a : e.opts[e.sel] === e.it); break; }
     case 'lpick': { const e = s.ex[s.ei]; e.picked.push(e.tiles[+b.dataset.i]); render(); break; }
@@ -682,7 +786,7 @@ document.addEventListener('click', e => {
   }
 });
 document.addEventListener('keydown', e => {
-  if (e.key === 'Enter' && e.target.id === 'inp') { e.preventDefault(); if (session && session.type === 'lesson') gcheck(); else dcheck(e.target.value); }
+  if (e.key === 'Enter' && e.target.id === 'inp') { e.preventDefault(); if (session && session.type === 'lesson') gcheck(); else if (session && session.type === 'forms') fcheck(); else dcheck(e.target.value); }
   if (e.key === 'Enter' && e.target.id === 'nm' && route() === 'today') { e.preventDefault(); document.querySelector('[data-act=setname]')?.click(); }
 });
 

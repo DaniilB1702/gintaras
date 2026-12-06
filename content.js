@@ -9,6 +9,7 @@ chapters: [
   {t:'Kasdienýbė', ru:'Быт и знакомство', lessons:['pradzia','kaimyne','g-ivardziai','kavine','parduotuve','g-veiksmazodziai','turgus']},
   {t:'Sveikatà', ru:'Здоровье', lessons:['g-linksniai','vaistine','registratura']},
   {t:'Kelionė̃', ru:'Поездки', lessons:['g-prielinksniai','stotis']},
+  {t:'Laikaĩ ir daugiskaita', ru:'Прошлое, будущее, много', lessons:['g-daugiskaita','g-kiti','g-praeitis','g-ateitis']},
   {t:'Egzãminas', ru:'К экзамену: о себе', lessons:['apie']}
 ],
 
@@ -94,7 +95,7 @@ lessons: [
  {lt:'Ikì!', ru:'Пока!'}
 ], rule:'linksniai'},
 
-{id:'vaistine', t:'Vaistìnėje', ru:'В аптеке', icon:'cross', items:[
+{id:'vaistine', t:'Váistinėje', ru:'В аптеке', icon:'cross', items:[
  {lt:'Mán skaũda gálvą.', ru:'У меня болит голова.', n:'Дословно «мне болит голову»: mán — мне, gálvą — голову.'},
  {lt:'Mán skaũda gerklę̃.', ru:'У меня болит горло.'},
  {lt:'Mán skaũda pil̃vą.', ru:'У меня болит живот.'},
@@ -147,8 +148,8 @@ lessons: [
  {lt:'Turiù výrą.', ru:'У меня есть муж.'},
  {lt:'Turiù žmõną.', ru:'У меня есть жена.'},
  {lt:'Ką̃ mė́gstate veĩkti laisvãlaikiu?', ru:'Что вы любите делать в свободное время?', u:1},
- {lt:'Mėgstù skaitýti.', ru:'Я люблю читать.'},
- {lt:'Mėgstù vaikščióti.', ru:'Я люблю гулять.'},
+ {lt:'Mė́gstu skaitýti.', ru:'Я люблю читать.'},
+ {lt:'Mė́gstu vaikščióti.', ru:'Я люблю гулять.'},
  {lt:'Nes àš gyvenù Lietuvojè.', ru:'Потому что я живу в Литве.', n:'nes — «потому что».'}
 ], rule:{t:'Turė́ti — иметь', ru:'«У меня есть»', html:`
 <p>Вместо «у меня есть» литовцы говорят «я имею» — <span class="lt">turiù</span>. После него — падеж «кого? что?»:</p>
@@ -185,7 +186,7 @@ lessons: [
 ]},
 {id:'g-veiksmazodziai', t:"Àš gyvenù, tù gyvenì", ru:"Глаголы: настоящее время", icon:'run', rule:'veiksmazodziai', items:[
  {lt:"Àš gyvenù Vìlniuje.", ru:"Я живу в Вильнюсе."},
- {lt:"Àš dirbù mokyklojè.", ru:"Я работаю в школе."},
+ {lt:"Àš dìrbu mokỹkloje.", ru:"Я работаю в школе."},
  {lt:"Àš kalbù rùsiškai.", ru:"Я говорю по-русски."},
  {lt:"Mẽs tùrime dù vaikùs.", ru:"У нас двое детей."},
  {lt:"Àš nóriu gérti.", ru:"Я хочу пить."},
@@ -196,7 +197,7 @@ lessons: [
  {q:"Mẽs ___ Kaunè.", h:"gyvénti — жить", a:"gyvẽname", o:["gyvenù", "gyvẽnate"], ru:"Мы живём в Каунасе.", w:"Mẽs → -me."},
  {q:"Ar̃ jū̃s ___ lietùviškai?", h:"kalbė́ti — говорить", a:"kal̃bate", o:["kal̃bame", "kalbù"], ru:"Вы говорите по-литовски?", w:"Jū̃s → -te."},
  {q:"Àš ___ rùsiškai.", h:"kalbė́ti — говорить", a:"kalbù", o:["kal̃ba", "kalbì"], ru:"Я говорю по-русски.", w:"Àš → -u."},
- {q:"Jì ___ ligóninėje.", h:"dìrbti — работать", a:"dìrba", o:["dirbù", "dìrbate"], ru:"Она работает в больнице.", w:"Он, она, они → -a: dìrba."},
+ {q:"Jì ___ ligóninėje.", h:"dìrbti — работать", a:"dìrba", o:["dìrbu", "dìrbate"], ru:"Она работает в больнице.", w:"Он, она, они → -a: dìrba."},
  {q:"Àš ___ sū́nų.", h:"turė́ti — иметь", a:"turiù", o:["tùri", "turì"], ru:"У меня есть сын.", w:"Àš → -iu: turiù."},
  {q:"Jiẽ ___ dù vaikùs.", h:"turė́ti — иметь", a:"tùri", o:["turiù", "tùrime"], ru:"У них двое детей.", w:"«Они» — та же форма, что «он»: tùri."},
  {q:"Àš ___ kavõs.", h:"norė́ti — хотеть", a:"nóriu", o:["nóri", "nórite"], ru:"Я хочу кофе.", w:"Àš → -iu. После norė́ti — «чего?»: kavõs."},
@@ -205,7 +206,7 @@ lessons: [
  {q:"Jìs ___ laĩkraštį.", h:"skaitýti — читать", a:"skaĩto", o:["skaitaũ", "skaĩtome"], ru:"Он читает газету.", w:"Он → -o: skaĩto."},
  {q:"Àš ___ lietùvių kalbõs.", h:"mókytis — учиться", a:"mókausi", o:["mókosi", "mókotės"], ru:"Я учу литовский язык.", w:"Возвратный глагол: àš → -ausi."},
  {q:"Àš ___ mókytoja.", h:"bū́ti — быть", a:"esù", o:["yrà", "ẽsame"], ru:"Я учительница.", w:"Àš esù, tù esì, jìs yrà."},
- {q:"Kur̃ ___ vaistìnė?", h:"bū́ti — быть", a:"yrà", o:["esù", "esì"], ru:"Где аптека?", w:"Она (аптека) → yrà."},
+ {q:"Kur̃ ___ váistinė?", h:"bū́ti — быть", a:"yrà", o:["esù", "esì"], ru:"Где аптека?", w:"Она (аптека) → yrà."},
  {q:"Mẽs ___ arbãtą.", h:"gérti — пить", a:"gẽriame", o:["geriù", "gẽria"], ru:"Мы пьём чай.", w:"Mẽs → -me."},
  {q:"Àš ___ į parduotùvę.", h:"eĩti — идти", a:"einù", o:["eĩna", "eĩname"], ru:"Я иду в магазин.", w:"Àš → -u: einù."}
 ]},
@@ -215,21 +216,21 @@ lessons: [
  {lt:"Turiù brólį.", ru:"У меня есть брат."},
  {lt:"Skam̃binu bróliui.", ru:"Я звоню брату."},
  {lt:"Kavà sù píenu.", ru:"Кофе с молоком."},
- {lt:"Dirbù parduotùvėje.", ru:"Я работаю в магазине."},
+ {lt:"Dìrbu parduotùvėje.", ru:"Я работаю в магазине."},
  {lt:"Čià nėrà dúonos.", ru:"Здесь нет хлеба."}
 ], drills:[
  {q:"Norė́čiau ___.", h:"dúona — хлеб", a:"dúonos", o:["dúoną", "dúonoje"], ru:"Я бы хотел(а) хлеба.", w:"Хотеть чего? — родительный: -os."},
  {q:"Perkù ___.", h:"dúona — хлеб", a:"dúoną", o:["dúonos", "dúonai"], ru:"Я покупаю хлеб.", w:"Покупать что? — винительный: -ą."},
  {q:"Turiù ___.", h:"brólis — брат", a:"brólį", o:["brólio", "bróliui"], ru:"У меня есть брат.", w:"Иметь кого? — винительный: -į."},
  {q:"Skam̃binu ___.", h:"brólis — брат", a:"bróliui", o:["brólį", "brólyje"], ru:"Я звоню брату.", w:"Звонить кому? — дательный: -ui."},
- {q:"Dirbù ___.", h:"parduotùvė — магазин", a:"parduotùvėje", o:["parduotùvę", "parduotùvės"], ru:"Я работаю в магазине.", w:"Где? — местный падеж: -ėje."},
+ {q:"Dìrbu ___.", h:"parduotùvė — магазин", a:"parduotùvėje", o:["parduotùvę", "parduotùvės"], ru:"Я работаю в магазине.", w:"Где? — местный падеж: -ėje."},
  {q:"Einù į ___.", h:"parduotùvė — магазин", a:"parduotùvę", o:["parduotùvėje", "parduotùvės"], ru:"Я иду в магазин.", w:"Куда? — į + винительный: -ę."},
  {q:"Taĩ ___ automobìlis.", h:"výras — муж", a:"výro", o:["výrą", "výrui"], ru:"Это машина мужа.", w:"Чей? — родительный, стоит перед словом."},
  {q:"Láukiu ___.", h:"autobùsas — автобус", a:"autobùso", o:["autobùsą", "autobusè"], ru:"Я жду автобус.", w:"Láukti — «ждать чего?»: родительный."},
  {q:"Kavà sù ___.", h:"píenas — молоко", a:"píenu", o:["píeno", "píeną"], ru:"Кофе с молоком.", w:"sù + творительный: -u."},
  {q:"Čià nėrà ___.", h:"píenas — молоко", a:"píeno", o:["píenas", "píenu"], ru:"Здесь нет молока.", w:"Нет чего? — родительный: -o."},
  {q:"Gyvenù ___.", h:"Vìlnius", a:"Vìlniuje", o:["Vìlnių", "Vìlniaus"], ru:"Я живу в Вильнюсе.", w:"Где? — местный падеж: -uje."},
- {q:"Mán patiñka šì ___.", h:"knygà — книга", a:"knygà", o:["knỹgą", "knygõs"], ru:"Мне нравится эта книга.", w:"Что нравится? — именительный, форма из словаря."}
+ {q:"Mán patiñka šì ___.", h:"knygà — книга", a:"knygà", o:["knỹgą", "knỹgos"], ru:"Мне нравится эта книга.", w:"Что нравится? — именительный, форма из словаря."}
 ]},
 {id:'g-prielinksniai', t:"Į, ìš, sù, bè, pas", ru:"Предлоги", icon:'arrow', rule:'prielinksniai', items:[
  {lt:"Važiúoju į Kaũną.", ru:"Я еду в Каунас."},
@@ -237,20 +238,98 @@ lessons: [
  {lt:"Kavà bè cùkraus.", ru:"Кофе без сахара."},
  {lt:"Arbatà sù citrinà.", ru:"Чай с лимоном."},
  {lt:"Einù pas gýdytoją.", ru:"Я иду к врачу."},
- {lt:"Dirbù nuõ rýto ikì vãkaro.", ru:"Я работаю с утра до вечера."}
+ {lt:"Dìrbu nuõ rýto ikì vãkaro.", ru:"Я работаю с утра до вечера."}
 ], drills:[
  {q:"Važiúoju ___ Kaũną.", h:"в (куда?)", a:"į", o:["ìš", "sù"], ru:"Я еду в Каунас.", w:"Куда? — į + винительный."},
  {q:"Grįžtù ___ parduotùvės.", h:"из", a:"ìš", o:["į", "pas"], ru:"Я возвращаюсь из магазина.", w:"Откуда? — ìš + родительный."},
  {q:"Kavà ___ cùkraus.", h:"без", a:"bè", o:["sù", "į"], ru:"Кофе без сахара.", w:"bè + родительный: cùkraus."},
  {q:"Arbatà ___ citrinà.", h:"с", a:"sù", o:["bè", "ìš"], ru:"Чай с лимоном.", w:"sù + творительный."},
  {q:"Einù ___ gýdytoją.", h:"к (человеку)", a:"pas", o:["į", "ìš"], ru:"Я иду к врачу.", w:"К человеку — pas, в место — į."},
- {q:"Dirbù ___ rýto ikì vãkaro.", h:"с (от)", a:"nuõ", o:["ìš", "pas"], ru:"Я работаю с утра до вечера.", w:"nuõ … ikì … — с … до …"},
+ {q:"Dìrbu ___ rýto ikì vãkaro.", h:"с (от)", a:"nuõ", o:["ìš", "pas"], ru:"Я работаю с утра до вечера.", w:"nuõ … ikì … — с … до …"},
  {q:"Važiúoju į ___.", h:"Vìlnius", a:"Vìlnių", o:["Vìlniaus", "Vìlniuje"], ru:"Я еду в Вильнюс.", w:"į + винительный: -ų."},
  {q:"Grįžtù ìš ___.", h:"dárbas — работа", a:"dárbo", o:["dárbą", "darbè"], ru:"Я возвращаюсь с работы.", w:"ìš + родительный: -o."},
  {q:"Kavà bè ___.", h:"píenas — молоко", a:"píeno", o:["píenu", "píeną"], ru:"Кофе без молока.", w:"bè + родительный."},
  {q:"Einù pas ___.", h:"brólis — брат", a:"brólį", o:["brólio", "bróliui"], ru:"Я иду к брату.", w:"pas + винительный: -į."},
- {q:"Dirbù ikì ___.", h:"vãkaras — вечер", a:"vãkaro", o:["vãkarą", "vakarè"], ru:"Я работаю до вечера.", w:"ikì + родительный."},
- {q:"Einù į ___.", h:"vaistìnė — аптека", a:"vaistìnę", o:["vaistìnės", "vaistìnėje"], ru:"Я иду в аптеку.", w:"į + винительный: -ę."}
+ {q:"Dìrbu ikì ___.", h:"vãkaras — вечер", a:"vãkaro", o:["vãkarą", "vakarè"], ru:"Я работаю до вечера.", w:"ikì + родительный."},
+ {q:"Einù į ___.", h:"váistinė — аптека", a:"váistinę", o:["váistinės", "váistinėje"], ru:"Я иду в аптеку.", w:"į + винительный: -ę."}
+]},
+{id:'g-daugiskaita', t:"Výrai, knỹgos, parduotùvės", ru:"Множественное число", icon:'grid', rule:'daugiskaita', items:[
+ {lt:"Turiù dù brólius.", ru:"У меня два брата."},
+ {lt:"Vaikaĩ yrà namiẽ.", ru:"Дети дома."},
+ {lt:"Perkù óbuolius.", ru:"Я покупаю яблоки."},
+ {lt:"Miestè daũg parduotùvių.", ru:"В городе много магазинов."},
+ {lt:"Skam̃binu draugáms.", ru:"Я звоню друзьям."},
+ {lt:"Kalbù sù vaikaĩs.", ru:"Я говорю с детьми."}
+], drills:[
+ {q:"Turiù dù ___.", h:"brólis — брат, мн. ч.", a:"brólius", o:["bróliai", "brólių"], ru:"У меня два брата.", w:"Кого? мн. ч.: -ius."},
+ {q:"___ yrà namiẽ.", h:"vaĩkas — ребёнок, мн. ч.", a:"Vaikaĩ", o:["Vaikùs", "Vaikų̃"], ru:"Дети дома.", w:"Кто? мн. ч.: -ai."},
+ {q:"Perkù ___.", h:"obuolỹs — яблоко, мн. ч.", a:"óbuolius", o:["obuoliaĩ", "obuolių̃"], ru:"Я покупаю яблоки.", w:"Что? мн. ч.: -ius."},
+ {q:"Miestè daũg ___.", h:"parduotùvė — магазин, мн. ч.", a:"parduotùvių", o:["parduotùvės", "parduotuvès"], ru:"В городе много магазинов.", w:"После daũg — родительный мн. ч.: -ių."},
+ {q:"Skam̃binu ___.", h:"draũgas — друг, мн. ч.", a:"draugáms", o:["draugaĩ", "draugùs"], ru:"Я звоню друзьям.", w:"Кому? мн. ч.: -ams."},
+ {q:"Kalbù sù ___.", h:"vaĩkas — ребёнок, мн. ч.", a:"vaikaĩs", o:["vaikaĩ", "vaikùs"], ru:"Я говорю с детьми.", w:"sù + творительный мн. ч.: -ais."},
+ {q:"Turiù dvì ___.", h:"duktė̃ — дочь, мн. ч.", a:"dùkteris", o:["dùkterys", "dukterų̃"], ru:"У меня две дочери.", w:"Кого? мн. ч.: dùkteris."},
+ {q:"Nėrà ___.", h:"bìlietas — билет, мн. ч.", a:"bìlietų", o:["bìlietai", "bìlietus"], ru:"Билетов нет.", w:"Нет чего? — родительный мн. ч.: -ų."},
+ {q:"Skaitaũ ___.", h:"knygà — книга, мн. ч.", a:"knygàs", o:["knỹgos", "knỹgų"], ru:"Я читаю книги.", w:"Что? мн. ч. женского рода: -as."},
+ {q:"Gyvẽname ___.", h:"miẽstas — город, мн. ч., где?", a:"miẽstuose", o:["miestùs", "miẽstų"], ru:"Мы живём в городах.", w:"Где? мн. ч.: -uose."}
+]},
+{id:'g-praeitis', t:"Vãkar àš dìrbau", ru:"Прошедшее время", icon:'clip', rule:'praeitis', items:[
+ {lt:"Vãkar àš dìrbau.", ru:"Вчера я работал(а)."},
+ {lt:"Mẽs gyvẽnome Kaunè.", ru:"Мы жили в Каунасе."},
+ {lt:"Ką̃ jū̃s vãkar válgėte?", ru:"Что вы вчера ели?"},
+ {lt:"Mẽs bùvome parduotùvėje.", ru:"Мы были в магазине."},
+ {lt:"Jìs skaĩtė knỹgą.", ru:"Он читал книгу."},
+ {lt:"Àš nežinójau.", ru:"Я не знал(а)."}
+], drills:[
+ {q:"Vãkar àš ___ ikì vãkaro.", h:"dìrbti — работать", a:"dìrbau", o:["dìrba", "dìrbsiu"], ru:"Вчера я работал(а) до вечера.", w:"dìrbo → àš dìrbau."},
+ {q:"Mẽs ___ Kaunè.", h:"gyvénti — жить, прошедшее", a:"gyvẽnome", o:["gyvẽname", "gyvénsime"], ru:"Мы жили в Каунасе.", w:"Mẽs → -ome."},
+ {q:"Ką̃ tù vãkar ___?", h:"válgyti — есть", a:"válgei", o:["válgai", "válgysi"], ru:"Что ты вчера ел(а)?", w:"Тип -ė (válgė): tù → -ei."},
+ {q:"Jì ___ knỹgą.", h:"skaitýti — читать, прошедшее", a:"skaĩtė", o:["skaĩto", "skaitỹs"], ru:"Она читала книгу.", w:"Он, она, они: skaĩtė."},
+ {q:"Àš ___ parduotùvėje.", h:"bū́ti — быть, прошедшее", a:"buvaũ", o:["esù", "bū́siu"], ru:"Я был(а) в магазине.", w:"bùvo → àš buvaũ."},
+ {q:"Ar̃ jū̃s ___ kavõs?", h:"gérti — пить, прошедшее", a:"gė́rėte", o:["gẽriate", "gérsite"], ru:"Вы пили кофе?", w:"Тип -ė (gė́rė): jū̃s → -ėte."},
+ {q:"Àš ___ dúonos ir píeno.", h:"pir̃kti — покупать, прошедшее", a:"pirkaũ", o:["perkù", "pir̃ksiu"], ru:"Я купил(а) хлеба и молока.", w:"pir̃ko → àš pirkaũ."},
+ {q:"Vãkar mẽs ___ į Vìlnių.", h:"važiúoti — ехать, прошедшее", a:"važiãvome", o:["važiúojame", "važiúosime"], ru:"Вчера мы ездили в Вильнюс.", w:"važiãvo → mẽs važiãvome."},
+ {q:"Àš tavè ___.", h:"matýti — видеть, прошедшее", a:"mačiaũ", o:["mataũ", "matýsiu"], ru:"Я тебя видел(а).", w:"mãtė → mačiaũ: t перед -iau становится č."},
+ {q:"Jiẽ ___ namõ.", h:"grį̃žti — вернуться, прошедшее", a:"grį̃žo", o:["grį̃žta", "grį̃š"], ru:"Они вернулись домой.", w:"Они — та же форма, что «он»: grį̃žo."},
+ {q:"Àš ___ lietùvių kalbõs.", h:"mókytis — учиться, прошедшее", a:"mókiausi", o:["mókausi", "mókysiuosi"], ru:"Я учил(а) литовский язык.", w:"mókėsi → àš mókiausi."},
+ {q:"Ar̃ tù ___ láišką?", h:"rašýti — писать, прошедшее", a:"rašeĩ", o:["rašaĩ", "rašýsi"], ru:"Ты написал(а) письмо?", w:"Тип -ė (rãšė): tù → -ei."}
+]},
+{id:'g-ateitis', t:"Rytój àš dìrbsiu", ru:"Будущее время", icon:'bus', rule:'ateitis', items:[
+ {lt:"Rytój dìrbsiu.", ru:"Завтра я буду работать."},
+ {lt:"Rytój važiúosiu į Kaũną.", ru:"Завтра я поеду в Каунас."},
+ {lt:"Ar̃ tù ateĩsi?", ru:"Ты придёшь?"},
+ {lt:"Mẽs bū́sime namiẽ.", ru:"Мы будем дома."},
+ {lt:"Kadà grį̃šite?", ru:"Когда вы вернётесь?"},
+ {lt:"Àš laikýsiu egzãminą.", ru:"Я буду сдавать экзамен."}
+], drills:[
+ {q:"Rytój àš ___.", h:"dìrbti — работать, будущее", a:"dìrbsiu", o:["dìrbau", "dìrbu"], ru:"Завтра я буду работать.", w:"dìrb- + siu."},
+ {q:"Rytój mẽs ___ į Kaũną.", h:"važiúoti — ехать, будущее", a:"važiúosime", o:["važiãvome", "važiúojame"], ru:"Завтра мы поедем в Каунас.", w:"važiúo- + sime."},
+ {q:"Ar̃ tù ___ rytój?", h:"ateĩti — прийти, будущее", a:"ateĩsi", o:["ateinì", "ateĩsiu"], ru:"Ты придёшь завтра?", w:"Tù → -si."},
+ {q:"Vakarè jìs ___ namiẽ.", h:"bū́ti — быть, будущее", a:"bùs", o:["bùvo", "yrà"], ru:"Вечером он будет дома.", w:"Особая форма: jìs bùs."},
+ {q:"Kadà jū̃s ___?", h:"grį̃žti — вернуться, будущее", a:"grį̃šite", o:["grį̃žote", "grį̃žtate"], ru:"Когда вы вернётесь?", w:"ž + s → š: grį̃šite."},
+ {q:"Àš ___ láišką.", h:"rašýti — писать, будущее", a:"rašýsiu", o:["rašiaũ", "rašaũ"], ru:"Я напишу письмо.", w:"rašý- + siu."},
+ {q:"Jiẽ ___ lietùviškai.", h:"kalbė́ti — говорить, будущее", a:"kalbė̃s", o:["kalbė́jo", "kal̃ba"], ru:"Они будут говорить по-литовски.", w:"Он/они: -s, тон меняется: kalbė̃s."},
+ {q:"Mẽs ___ kavõs.", h:"gérti — пить, будущее", a:"gérsime", o:["gė́rėme", "gẽriame"], ru:"Мы выпьем кофе.", w:"gér- + sime."},
+ {q:"Àš ___ egzãminą.", h:"laikýti — сдавать, будущее", a:"laikýsiu", o:["laikaũ", "laikiaũ"], ru:"Я буду сдавать экзамен.", w:"laiký- + siu."},
+ {q:"Ar̃ jū̃s ___ manę̃s?", h:"láukti — ждать, будущее", a:"láuksite", o:["láukiate", "láukėte"], ru:"Вы будете меня ждать?", w:"láuk- + site."}
+]},
+{id:'g-kiti', t:"Sūnùs, sesuõ, duktė̃", ru:"Другие типы существительных", icon:'user', rule:'kiti', items:[
+ {lt:"Turiù sū́nų.", ru:"У меня есть сын."},
+ {lt:"Čià màno kambarỹs.", ru:"Это моя комната."},
+ {lt:"Láukiu seser̃s.", ru:"Я жду сестру."},
+ {lt:"Skam̃binu dùkteriai.", ru:"Я звоню дочери."},
+ {lt:"Einù į stõtį.", ru:"Я иду на вокзал."},
+ {lt:"Sū́nui patiñka obuoliaĩ.", ru:"Сыну нравятся яблоки."}
+], drills:[
+ {q:"Turiù ___.", h:"sūnùs — сын", a:"sū́nų", o:["sūnùs", "sūnaũs"], ru:"У меня есть сын.", w:"-us: кого? → -ų."},
+ {q:"___ patiñka obuoliaĩ.", h:"sūnùs — сын", a:"Sū́nui", o:["Sū́nų", "Sūnùs"], ru:"Сыну нравятся яблоки.", w:"Кому? → -ui."},
+ {q:"Láukiu ___.", h:"sesuõ — сестра", a:"seser̃s", o:["sesuõ", "sẽserį"], ru:"Я жду сестру.", w:"sesuõ меняет основу: seser-. Ждать чего? — родительный."},
+ {q:"Skam̃binu ___.", h:"duktė̃ — дочь", a:"dùkteriai", o:["dùkterį", "dukter̃s"], ru:"Я звоню дочери.", w:"duktė̃ → dukter-; кому? -iai."},
+ {q:"Einù į ___.", h:"stotìs — вокзал", a:"stõtį", o:["stotiẽs", "stotyjè"], ru:"Я иду на вокзал.", w:"Куда? į + -į."},
+ {q:"Láukiu tavę̃s ___.", h:"stotìs — вокзал", a:"stotyjè", o:["stõtį", "stotiẽs"], ru:"Я жду тебя на вокзале.", w:"Где? -yje."},
+ {q:"Esù ___.", h:"kambarỹs — комната", a:"kambaryjè", o:["kam̃barį", "kam̃bario"], ru:"Я в комнате.", w:"-ys: где? -yje."},
+ {q:"Válgau ___.", h:"obuolỹs — яблоко", a:"óbuolį", o:["obuolỹs", "óbuolio"], ru:"Я ем яблоко.", w:"Что? -į."},
+ {q:"Taĩ ___ automobìlis.", h:"duktė̃ — дочь", a:"dukter̃s", o:["dùkteriai", "duktė̃"], ru:"Это машина дочери.", w:"Чья? — родительный: dukter̃s."},
+ {q:"Kalbù sù ___.", h:"sūnùs — сын", a:"sūnumì", o:["sū́nų", "sū́nui"], ru:"Я говорю с сыном.", w:"sù + творительный: sūnumì."}
 ]}
 ],
 
@@ -290,7 +369,7 @@ scenes: [
  d:{npc:'Ãčiū! Ikì!', ru:'Спасибо! Пока!', task:'Попрощайтесь.', opts:[{say:['Ikì!','Ãčiū, ikì!','Vìso gẽro!'], next:null}]}
 }},
 
-{id:'vaistine', t:'Vaistìnėje', ru:'Аптека: что болит', icon:'cross', who:'Vaistininkė', start:'a', steps:{
+{id:'vaistine', t:'Váistinėje', ru:'Аптека: что болит', icon:'cross', who:'Vaistininkė', start:'a', steps:{
  a:{npc:'Labà dienà! Kuõ galiù padė́ti?', ru:'Добрый день! Чем могу помочь?', task:'Скажите, что у вас болит голова.', opts:[{say:['Mán skaũda gálvą.','Skaũda gálvą.'], next:'b'}], err:[{re:/^a[sš] skauda/, tip:'Не «àš», а «mán» (мне): mán skaũda… — дословно «мне болит».'},{re:/galva( |$)/, tip:'Болит что? — винительный падеж: galvà → gálvą.'}], note:'Mán skaũda… — «у меня болит». Что? — винительный: gálvą (голову), gerklę̃ (горло), pil̃vą (живот).', dis:['galvà','Àš']},
  b:{npc:'Seniaĩ skaũda?', ru:'Давно болит?', task:'Скажите: со вчерашнего дня или с утра.', opts:[{say:['Nuõ vãkar.'], next:'c'},{say:['Nuõ rýto.'], next:'c', note:'Nuõ + родительный падеж: rýtas → nuõ rýto («с утра»).'}], err:[{re:/nuo rytas/, tip:'Nuõ + родительный: rýtas → nuõ rýto.'}], dis:['rýtas']},
  c:{npc:'Štaĩ vaĩstai. Penkì eũrai.', ru:'Вот лекарство. Пять евро.', task:'Спросите, можно ли заплатить картой.', opts:[{say:['Ar̃ galiù mokė́ti kortelè?','Kortelè, prašaũ.','Kortelè.'], next:'d'}], err:[{re:/kortelė/, tip:'Чем? — творительный падеж: kortẽlė → kortelè.'}], dis:['kortẽlė']},
@@ -317,7 +396,7 @@ scenes: [
  a:{npc:'Labà dienà. Kaĩp jū́sų var̃das?', ru:'Добрый день. Как вас зовут?', task:'Представьтесь.', opts:[{say:['Màno var̃das *.','Àš esù *.'], next:'b'}], dis:['Àš']},
  b:{npc:'Kur̃ jū̃s gyvẽnate?', ru:'Где вы живёте?', task:'Скажите, в каком городе вы живёте.', opts:[{say:['Àš gyvenù Vìlniuje.','Gyvenù Vìlniuje.'], next:'c'},{say:['Àš gyvenù Kaunè.','Gyvenù Kaunè.'], next:'c'},{say:['Àš gyvenù Klaipė́doje.','Gyvenù Klaipė́doje.'], next:'c'}], err:[{re:/gyvenu (vilnius|kaunas|klaip[eė]da)/, tip:'Где? — местный падеж: Vìlnius → Vìlniuje, Kaũnas → Kaunè, Klaipė́da → Klaipė́doje.'}], dis:['Vìlnius']},
  c:{npc:'Ar̃ tùrite šeĩmą?', ru:'У вас есть семья?', task:'Скажите, кто у вас есть: сын, дочь, муж или жена.', opts:[{say:['Taĩp, turiù sū́nų.','Turiù sū́nų.','Taĩp, turiù sū́nų ir dùkterį.'], next:'d'},{say:['Taĩp, turiù dùkterį.','Turiù dùkterį.'], next:'d'},{say:['Taĩp, turiù výrą.','Turiù výrą.'], next:'d'},{say:['Taĩp, turiù žmõną.','Turiù žmõną.'], next:'d'}], err:[{re:/turiu (sunus|s[uū]n[uū]s|dukte|dukt[eė]|vyras|[zž]mona)/, tip:'Что имею? — винительный падеж: sūnùs → sū́nų, duktė̃ → dùkterį, výras → výrą, žmonà → žmõną.'}], note:'Turė́ti + винительный: turiù sū́nų — «у меня есть сын» (дословно «имею сына»).', dis:['sūnùs']},
- d:{npc:'Ką̃ mė́gstate veĩkti laisvãlaikiu?', ru:'Что вы любите делать в свободное время?', task:'Скажите, что любите читать или гулять.', opts:[{say:['Mėgstù skaitýti.','Àš mėgstù skaitýti.'], next:'e'},{say:['Mėgstù vaikščióti.','Àš mėgstù vaikščióti.'], next:'e'}], note:'Mėgstù + инфинитив: mėgstù skaitýti — «люблю читать».', dis:['skaitaũ']},
+ d:{npc:'Ką̃ mė́gstate veĩkti laisvãlaikiu?', ru:'Что вы любите делать в свободное время?', task:'Скажите, что любите читать или гулять.', opts:[{say:['Mė́gstu skaitýti.','Àš mė́gstu skaitýti.'], next:'e'},{say:['Mė́gstu vaikščióti.','Àš mė́gstu vaikščióti.'], next:'e'}], note:'Mė́gstu + инфинитив: mė́gstu skaitýti — «люблю читать».', dis:['skaitaũ']},
  e:{npc:'Kodė̃l mókotės lietùvių kalbõs?', ru:'Почему вы учите литовский язык?', task:'Скажите, что живёте в Литве или хотите говорить по-литовски.', opts:[{say:['Nes àš gyvenù Lietuvojè.','Àš gyvenù Lietuvojè.','Nes gyvenù Lietuvojè.'], next:'f'},{say:['Nóriu kalbė́ti lietùviškai.','Nes nóriu kalbė́ti lietùviškai.'], next:'f'}], err:[{re:/gyvenu lietuva/, tip:'Где? — местный падеж: Lietuvà → Lietuvojè («в Литве»).'}], dis:['Lietuvà']},
  f:{npc:'Labaĩ geraĩ! Ãčiū.', ru:'Очень хорошо! Спасибо.', task:'Поблагодарите.', opts:[{say:['Ãčiū!','Ãčiū jùms!','Ãčiū labaĩ!'], next:null}]}
 }}
@@ -343,9 +422,9 @@ topics: [
  {id:'laikas', t:'Laĩkas', ru:'Время и дни недели', words:[
   ['pirmãdienis','понедельник'],['antrãdienis','вторник'],['trečiãdienis','среда'],['ketvirtãdienis','четверг'],['penktãdienis','пятница'],
   ['šeštãdienis','суббота'],['sekmãdienis','воскресенье'],['šiañdien','сегодня'],['rytój','завтра'],['vãkar','вчера'],['dabar̃','сейчас'],
-  ['dienà','день'],['savãitė','неделя'],['mėnuõ','месяц'],['mẽtai','год'],['valandà','час']]},
+  ['dienà','день'],['saváitė','неделя'],['mėnuõ','месяц'],['mẽtai','год'],['valandà','час']]},
  {id:'miestas', t:'Miẽstas', ru:'Город и транспорт', words:[
-  ['miẽstas','город'],['gãtvė','улица'],['namaĩ','дом (жильё)'],['bùtas','квартира'],['kambarỹs','комната'],['parduotùvė','магазин'],['vaistìnė','аптека'],
+  ['miẽstas','город'],['gãtvė','улица'],['namaĩ','дом (жильё)'],['bùtas','квартира'],['kambarỹs','комната'],['parduotùvė','магазин'],['váistinė','аптека'],
   ['ligóninė','больница'],['stotìs','вокзал, станция'],['autobùsas','автобус'],['traukinỹs','поезд'],['bìlietas','билет'],
   ['į kaĩrę','налево'],['į dẽšinę','направо'],['tiẽsiai','прямо'],['čià','здесь'],['teñ','там'],['kur̃?','где? куда?']]},
  {id:'sveikata', t:'Sveikatà', ru:'Здоровье', words:[
@@ -353,9 +432,72 @@ topics: [
   ['dantìs','зуб'],['temperatūrà','температура'],['Mán skaũda gálvą','у меня болит голова'],['sergù','я болею'],['Pasveĩkite!','выздоравливайте!']]},
  {id:'as', t:'Apiẽ savè', ru:'О себе (к экзамену)', words:[
   ['dárbas','работа'],['dìrbti','работать'],['gyvénti','жить'],['kalbė́ti','говорить'],['lietùviškai','по-литовски'],['rùsiškai','по-русски'],
-  ['mókytis','учиться'],['kursaĩ','курсы'],['laisvãlaikis','свободное время'],['mėgstù','я люблю (мне нравится)'],['skaitýti','читать'],
+  ['mókytis','учиться'],['kursaĩ','курсы'],['laisvãlaikis','свободное время'],['mė́gstu','я люблю (мне нравится)'],['skaitýti','читать'],
   ['vaikščióti','гулять'],['Lietuvà','Литва'],['Màno var̃das…','меня зовут…'],['Àš gyvenù Vìlniuje','я живу в Вильнюсе']]}
 ],
+
+/* Таблицы форм для тренажёра окончаний. Существительные: падежи kas, ko, kam, ką, kuo, kur (ед. и мн. ч.)
+   по таблицам Викисловаря (с типом ударения), сверено со словарём DLKŽ. Глаголы: àš, tù, jìs, mẽs, jū̃s. */
+forms: {
+nouns: [
+{"lt": "výras", "ru": "муж", "t": "-as", "g": "m", "sg": ["výras", "výro", "výrui", "výrą", "výru", "výre"], "pl": ["výrai", "výrų", "výrams", "výrus", "výrais", "výruose"]},
+{"lt": "draũgas", "ru": "друг", "t": "-as", "g": "m", "sg": ["draũgas", "draũgo", "draũgui", "draũgą", "draugù", "draugè"], "pl": ["draugaĩ", "draugų̃", "draugáms", "draugùs", "draugaĩs", "drauguosè"]},
+{"lt": "miẽstas", "ru": "город", "t": "-as", "g": "m", "sg": ["miẽstas", "miẽsto", "miẽstui", "miẽstą", "miestù", "miestè"], "pl": ["miẽstai", "miẽstų", "miẽstams", "miestùs", "miẽstais", "miẽstuose"]},
+{"lt": "autobùsas", "ru": "автобус", "t": "-as", "g": "m", "sg": ["autobùsas", "autobùso", "autobùsui", "autobùsą", "autobusù", "autobusè"], "pl": ["autobùsai", "autobùsų", "autobùsams", "autobusùs", "autobùsais", "autobùsuose"]},
+{"lt": "dárbas", "ru": "работа", "t": "-as", "g": "m", "sg": ["dárbas", "dárbo", "dárbui", "dárbą", "dárbu", "darbè"], "pl": ["darbaĩ", "darbų̃", "darbáms", "dárbus", "darbaĩs", "darbuosè"]},
+{"lt": "nãmas", "ru": "дом", "t": "-as", "g": "m", "sg": ["nãmas", "nãmo", "nãmui", "nãmą", "namù", "namè"], "pl": ["namaĩ", "namų̃", "namáms", "namùs", "namaĩs", "namuosè"]},
+{"lt": "vaĩkas", "ru": "ребёнок", "t": "-as", "g": "m", "sg": ["vaĩkas", "vaĩko", "vaĩkui", "vaĩką", "vaikù", "vaikè"], "pl": ["vaikaĩ", "vaikų̃", "vaikáms", "vaikùs", "vaikaĩs", "vaikuosè"]},
+{"lt": "bìlietas", "ru": "билет", "t": "-as", "g": "m", "sg": ["bìlietas", "bìlieto", "bìlietui", "bìlietą", "bìlietu", "bìliete"], "pl": ["bìlietai", "bìlietų", "bìlietams", "bìlietus", "bìlietais", "bìlietuose"]},
+{"lt": "gýdytojas", "ru": "врач", "t": "-as", "g": "m", "sg": ["gýdytojas", "gýdytojo", "gýdytojui", "gýdytoją", "gýdytoju", "gýdytojuje"], "pl": ["gýdytojai", "gýdytojų", "gýdytojams", "gýdytojus", "gýdytojais", "gýdytojuose"]},
+{"lt": "mókytojas", "ru": "учитель", "t": "-as", "g": "m", "sg": ["mókytojas", "mókytojo", "mókytojui", "mókytoją", "mókytoju", "mókytojuje"], "pl": ["mókytojai", "mókytojų", "mókytojams", "mókytojus", "mókytojais", "mókytojuose"]},
+{"lt": "brólis", "ru": "брат", "t": "-is", "g": "m", "sg": ["brólis", "brólio", "bróliui", "brólį", "bróliu", "brólyje"], "pl": ["bróliai", "brólių", "bróliams", "brólius", "bróliais", "bróliuose"]},
+{"lt": "žõdis", "ru": "слово", "t": "-is", "g": "m", "sg": ["žõdis", "žõdžio", "žõdžiui", "žõdį", "žodžiù", "žõdyje"], "pl": ["žõdžiai", "žõdžių", "žõdžiams", "žodžiùs", "žõdžiais", "žõdžiuose"]},
+{"lt": "kambarỹs", "ru": "комната", "t": "-ys", "g": "m", "sg": ["kambarỹs", "kam̃bario", "kam̃bariui", "kam̃barį", "kam̃bariu", "kambaryjè"], "pl": ["kambariaĩ", "kambarių̃", "kambariáms", "kam̃barius", "kambariaĩs", "kambariuosè"]},
+{"lt": "obuolỹs", "ru": "яблоко", "t": "-ys", "g": "m", "sg": ["obuolỹs", "óbuolio", "óbuoliui", "óbuolį", "óbuoliu", "obuolyjè"], "pl": ["obuoliaĩ", "obuolių̃", "obuoliáms", "óbuolius", "obuoliaĩs", "obuoliuosè"]},
+{"lt": "sūnùs", "ru": "сын", "t": "-us", "g": "m", "sg": ["sūnùs", "sūnaũs", "sū́nui", "sū́nų", "sūnumì", "sūnujè"], "pl": ["sū́nūs", "sūnų̃", "sūnùms", "sū́nus", "sūnumìs", "sūnuosè"]},
+{"lt": "dúona", "ru": "хлеб", "t": "-a", "g": "f", "sg": ["dúona", "dúonos", "dúonai", "dúoną", "dúona", "dúonoje"], "pl": null},
+{"lt": "kavà", "ru": "кофе", "t": "-a", "g": "f", "sg": ["kavà", "kavõs", "kãvai", "kãvą", "kavà", "kavojè"], "pl": null},
+{"lt": "knygà", "ru": "книга", "t": "-a", "g": "f", "sg": ["knygà", "knỹgos", "knỹgai", "knỹgą", "knygà", "knỹgoje"], "pl": ["knỹgos", "knỹgų", "knỹgoms", "knygàs", "knỹgomis", "knỹgose"]},
+{"lt": "dienà", "ru": "день", "t": "-a", "g": "f", "sg": ["dienà", "dienõs", "diẽnai", "diẽną", "dienà", "dienojè"], "pl": ["diẽnos", "dienų̃", "dienóms", "dienàs", "dienomìs", "dienosè"]},
+{"lt": "galvà", "ru": "голова", "t": "-a", "g": "f", "sg": ["galvà", "galvõs", "gálvai", "gálvą", "gálva", "galvojè"], "pl": ["gálvos", "galvų̃", "galvóms", "gálvas", "galvomìs", "galvosè"]},
+{"lt": "mamà", "ru": "мама", "t": "-a", "g": "f", "sg": ["mamà", "mamõs", "mãmai", "mãmą", "mamà", "mamojè"], "pl": ["mãmos", "mamų̃", "mamóms", "mamàs", "mamomìs", "mamosè"]},
+{"lt": "mokyklà", "ru": "школа", "t": "-a", "g": "f", "sg": ["mokyklà", "mokỹklos", "mokỹklai", "mokỹklą", "mokyklà", "mokỹkloje"], "pl": ["mokỹklos", "mokỹklų", "mokỹkloms", "mokyklàs", "mokỹklomis", "mokỹklose"]},
+{"lt": "parduotùvė", "ru": "магазин", "t": "-ė", "g": "f", "sg": ["parduotùvė", "parduotùvės", "parduotùvei", "parduotùvę", "parduotuvè", "parduotùvėje"], "pl": ["parduotùvės", "parduotùvių", "parduotùvėms", "parduotuvès", "parduotùvėmis", "parduotùvėse"]},
+{"lt": "gãtvė", "ru": "улица", "t": "-ė", "g": "f", "sg": ["gãtvė", "gãtvės", "gãtvei", "gãtvę", "gatvè", "gãtvėje"], "pl": ["gãtvės", "gãtvių", "gãtvėms", "gatvès", "gãtvėmis", "gãtvėse"]},
+{"lt": "váistinė", "ru": "аптека", "t": "-ė", "g": "f", "sg": ["váistinė", "váistinės", "váistinei", "váistinę", "váistine", "váistinėje"], "pl": ["váistinės", "váistinių", "váistinėms", "váistines", "váistinėmis", "váistinėse"]},
+{"lt": "saváitė", "ru": "неделя", "t": "-ė", "g": "f", "sg": ["saváitė", "saváitės", "saváitei", "saváitę", "saváite", "saváitėje"], "pl": ["saváitės", "saváičių", "saváitėms", "saváites", "saváitėmis", "saváitėse"]},
+{"lt": "kortẽlė", "ru": "карточка", "t": "-ė", "g": "f", "sg": ["kortẽlė", "kortẽlės", "kortẽlei", "kortẽlę", "kortelè", "kortẽlėje"], "pl": ["kortẽlės", "kortẽlių", "kortẽlėms", "kortelès", "kortẽlėmis", "kortẽlėse"]},
+{"lt": "mergáitė", "ru": "девочка", "t": "-ė", "g": "f", "sg": ["mergáitė", "mergáitės", "mergáitei", "mergáitę", "mergáite", "mergáitėje"], "pl": ["mergáitės", "mergáičių", "mergáitėms", "mergáites", "mergáitėmis", "mergáitėse"]},
+{"lt": "stotìs", "ru": "вокзал, станция", "t": "-is (ж.)", "g": "f", "sg": ["stotìs", "stotiẽs", "stõčiai", "stõtį", "stotimì", "stotyjè"], "pl": ["stõtys", "stočių̃", "stotìms", "stotìs", "stotimìs", "stotysè"]},
+{"lt": "sesuõ", "ru": "сестра", "t": "особое", "g": "f", "sg": ["sesuõ", "seser̃s", "sẽseriai", "sẽserį", "seserimì", "seseryjè"], "pl": ["sẽserys", "seserų̃", "seserìms", "sẽseris", "seserimìs", "seserysè"]},
+{"lt": "duktė̃", "ru": "дочь", "t": "особое", "g": "f", "sg": ["duktė̃", "dukter̃s", "dùkteriai", "dùkterį", "dukterimì", "dukteryjè"], "pl": ["dùkterys", "dukterų̃", "dukterìms", "dùkteris", "dukterimìs", "dukterysè"]}
+],
+verbs: [
+{"lt": "gyvénti", "ru": "жить", "pres": ["gyvenù", "gyvenì", "gyvẽna", "gyvẽname", "gyvẽnate"], "past": ["gyvenaũ", "gyvenaĩ", "gyvẽno", "gyvẽnome", "gyvẽnote"], "fut": ["gyvénsiu", "gyvénsi", "gyveñs", "gyvénsime", "gyvénsite"]},
+{"lt": "dìrbti", "ru": "работать", "pres": ["dìrbu", "dìrbi", "dìrba", "dìrbame", "dìrbate"], "past": ["dìrbau", "dìrbai", "dìrbo", "dìrbome", "dìrbote"], "fut": ["dìrbsiu", "dìrbsi", "dir̃bs", "dìrbsime", "dìrbsite"]},
+{"lt": "kalbė́ti", "ru": "говорить", "pres": ["kalbù", "kalbì", "kal̃ba", "kal̃bame", "kal̃bate"], "past": ["kalbė́jau", "kalbė́jai", "kalbė́jo", "kalbė́jome", "kalbė́jote"], "fut": ["kalbė́siu", "kalbė́si", "kalbė̃s", "kalbė́sime", "kalbė́site"]},
+{"lt": "turė́ti", "ru": "иметь", "pres": ["turiù", "turì", "tùri", "tùrime", "tùrite"], "past": ["turė́jau", "turė́jai", "turė́jo", "turė́jome", "turė́jote"], "fut": ["turė́siu", "turė́si", "turė̃s", "turė́sime", "turė́site"]},
+{"lt": "norė́ti", "ru": "хотеть", "pres": ["nóriu", "nóri", "nóri", "nórime", "nórite"], "past": ["norė́jau", "norė́jai", "norė́jo", "norė́jome", "norė́jote"], "fut": ["norė́siu", "norė́si", "norė̃s", "norė́sime", "norė́site"]},
+{"lt": "galė́ti", "ru": "мочь", "pres": ["galiù", "galì", "gãli", "gãlime", "gãlite"], "past": ["galė́jau", "galė́jai", "galė́jo", "galė́jome", "galė́jote"], "fut": ["galė́siu", "galė́si", "galė̃s", "galė́sime", "galė́site"]},
+{"lt": "žinóti", "ru": "знать", "pres": ["žinaũ", "žinaĩ", "žìno", "žìnome", "žìnote"], "past": ["žinójau", "žinójai", "žinójo", "žinójome", "žinójote"], "fut": ["žinósiu", "žinósi", "žinõs", "žinósime", "žinósite"]},
+{"lt": "skaitýti", "ru": "читать", "pres": ["skaitaũ", "skaitaĩ", "skaĩto", "skaĩtome", "skaĩtote"], "past": ["skaičiaũ", "skaiteĩ", "skaĩtė", "skaĩtėme", "skaĩtėte"], "fut": ["skaitýsiu", "skaitýsi", "skaitỹs", "skaitýsime", "skaitýsite"]},
+{"lt": "rašýti", "ru": "писать", "pres": ["rašaũ", "rašaĩ", "rãšo", "rãšome", "rãšote"], "past": ["rašiaũ", "rašeĩ", "rãšė", "rãšėme", "rãšėte"], "fut": ["rašýsiu", "rašýsi", "rašỹs", "rašýsime", "rašýsite"]},
+{"lt": "matýti", "ru": "видеть", "pres": ["mataũ", "mataĩ", "mãto", "mãtome", "mãtote"], "past": ["mačiaũ", "mateĩ", "mãtė", "mãtėme", "mãtėte"], "fut": ["matýsiu", "matýsi", "matỹs", "matýsime", "matýsite"]},
+{"lt": "gérti", "ru": "пить", "pres": ["geriù", "gerì", "gẽria", "gẽriame", "gẽriate"], "past": ["gė́riau", "gė́rei", "gė́rė", "gė́rėme", "gė́rėte"], "fut": ["gérsiu", "gérsi", "ger̃s", "gérsime", "gérsite"]},
+{"lt": "válgyti", "ru": "есть (кушать)", "pres": ["válgau", "válgai", "válgo", "válgome", "válgote"], "past": ["válgiau", "válgei", "válgė", "válgėme", "válgėte"], "fut": ["válgysiu", "válgysi", "válgys", "válgysime", "válgysite"]},
+{"lt": "eĩti", "ru": "идти", "pres": ["einù", "einì", "eĩna", "eĩname", "eĩnate"], "past": ["ėjaũ", "ėjaĩ", "ė̃jo", "ė̃jome", "ė̃jote"], "fut": ["eĩsiu", "eĩsi", "eĩs", "eĩsime", "eĩsite"]},
+{"lt": "važiúoti", "ru": "ехать", "pres": ["važiúoju", "važiúoji", "važiúoja", "važiúojame", "važiúojate"], "past": ["važiavaũ", "važiavaĩ", "važiãvo", "važiãvome", "važiãvote"], "fut": ["važiúosiu", "važiúosi", "važiuõs", "važiúosime", "važiúosite"]},
+{"lt": "grį̃žti", "ru": "возвращаться", "pres": ["grįžtù", "grįžtì", "grį̃žta", "grį̃žtame", "grį̃žtate"], "past": ["grįžaũ", "grįžaĩ", "grį̃žo", "grį̃žome", "grį̃žote"], "fut": ["grį̃šiu", "grį̃ši", "grį̃š", "grį̃šime", "grį̃šite"]},
+{"lt": "bū́ti", "ru": "быть", "pres": ["esù", "esì", "yrà", "ẽsame", "ẽsate"], "past": ["buvaũ", "buvaĩ", "bùvo", "bùvome", "bùvote"], "fut": ["bū́siu", "bū́si", "bùs", "bū́sime", "bū́site"]},
+{"lt": "mókytis", "ru": "учиться", "pres": ["mókausi", "mókaisi", "mókosi", "mókomės", "mókotės"], "past": ["mókiausi", "mókeisi", "mókėsi", "mókėmės", "mókėtės"], "fut": ["mókysiuosi", "mókysiesi", "mókysis", "mókysimės", "mókysitės"]},
+{"lt": "pir̃kti", "ru": "покупать", "pres": ["perkù", "perkì", "per̃ka", "per̃kame", "per̃kate"], "past": ["pirkaũ", "pirkaĩ", "pir̃ko", "pir̃kome", "pir̃kote"], "fut": ["pir̃ksiu", "pir̃ksi", "pir̃ks", "pir̃ksime", "pir̃ksite"]},
+{"lt": "gamìnti", "ru": "готовить", "pres": ["gaminù", "gaminì", "gamìna", "gamìname", "gamìnate"], "past": ["gaminaũ", "gaminaĩ", "gamìno", "gamìnome", "gamìnote"], "fut": ["gamìnsiu", "gamìnsi", "gamiñs", "gamìnsime", "gamìnsite"]},
+{"lt": "láukti", "ru": "ждать", "pres": ["láukiu", "láuki", "láukia", "láukiame", "láukiate"], "past": ["láukiau", "láukei", "láukė", "láukėme", "láukėte"], "fut": ["láuksiu", "láuksi", "laũks", "láuksime", "láuksite"]},
+{"lt": "supràsti", "ru": "понимать", "pres": ["suprantù", "suprantì", "suprañta", "suprañtame", "suprañtate"], "past": ["suprataũ", "suprataĩ", "suprãto", "suprãtome", "suprãtote"], "fut": ["supràsiu", "supràsi", "supràs", "supràsime", "supràsite"]},
+{"lt": "mė́gti", "ru": "любить, нравиться", "pres": ["mė́gstu", "mė́gsti", "mė́gsta", "mė́gstame", "mė́gstate"], "past": ["mė́gau", "mė́gai", "mė́go", "mė́gome", "mė́gote"], "fut": ["mė́gsiu", "mė́gsi", "mė̃gs", "mė́gsime", "mė́gsite"]},
+{"lt": "mylė́ti", "ru": "любить (людей)", "pres": ["mýliu", "mýli", "mýli", "mýlime", "mýlite"], "past": ["mylė́jau", "mylė́jai", "mylė́jo", "mylė́jome", "mylė́jote"], "fut": ["mylė́siu", "mylė́si", "mylė̃s", "mylė́sime", "mylė́site"]}
+]
+},
 
 grammar: [
 {id:'kirtis', t:'Kir̃tis', ru:'Как читать ударение', html:`
@@ -410,7 +552,7 @@ grammar: [
 <tr><td>jū̃s</td><td><span class="lt">gyvẽnate</span></td><td><span class="lt">tùrite</span></td><td><span class="lt">žìnote</span></td></tr></table>
 <p><b>Частые глаголы</b> — формы «я», «ты», «он/она/они»:</p>
 <table><tr><th>глагол</th><th>àš</th><th>tù</th><th>jìs, jì, jiẽ</th></tr>
-<tr><td><span class="lt">dìrbti</span> работать</td><td><span class="lt">dirbù</span></td><td><span class="lt">dirbì</span></td><td><span class="lt">dìrba</span></td></tr>
+<tr><td><span class="lt">dìrbti</span> работать</td><td><span class="lt">dìrbu</span></td><td><span class="lt">dìrbi</span></td><td><span class="lt">dìrba</span></td></tr>
 <tr><td><span class="lt">kalbė́ti</span> говорить</td><td><span class="lt">kalbù</span></td><td><span class="lt">kalbì</span></td><td><span class="lt">kal̃ba</span></td></tr>
 <tr><td><span class="lt">norė́ti</span> хотеть</td><td><span class="lt">nóriu</span></td><td><span class="lt">nóri</span></td><td><span class="lt">nóri</span></td></tr>
 <tr><td><span class="lt">galė́ti</span> мочь</td><td><span class="lt">galiù</span></td><td><span class="lt">galì</span></td><td><span class="lt">gãli</span></td></tr>
@@ -424,12 +566,28 @@ grammar: [
 <p>Среднего рода у существительных нет. Род почти всегда виден по окончанию.</p>
 <table><tr><th>Мужской</th><th>Женский</th></tr>
 <tr><td>-as: <span class="lt">výras</span>, <span class="lt">miẽstas</span></td><td>-a: <span class="lt">dúona</span>, <span class="lt">šeimà</span></td></tr>
-<tr><td>-is, -ys: <span class="lt">brólis</span>, <span class="lt">obuolỹs</span></td><td>-ė: <span class="lt">gãtvė</span>, <span class="lt">vaistìnė</span></td></tr>
+<tr><td>-is, -ys: <span class="lt">brólis</span>, <span class="lt">obuolỹs</span></td><td>-ė: <span class="lt">gãtvė</span>, <span class="lt">váistinė</span></td></tr>
 <tr><td>-us: <span class="lt">sūnùs</span>, <span class="lt">medùs</span></td><td>исключения: <span class="lt">sesuõ</span>, <span class="lt">duktė̃</span></td></tr></table>`},
 {id:'man', t:'Mán patiñka', ru:'«Мне нравится», «у меня болит»', html:`
 <p>Как и в русском, «кому?» стоит в дательном падеже:</p>
 <p><span class="lt">Mán patiñka kavà.</span> — Мне нравится кофе.<br><span class="lt">Mán skaũda gálvą.</span> — У меня болит голова.<br><span class="lt">Mán reĩkia gýdytojo.</span> — Мне нужен врач.</p>
 <p>После <span class="lt">reĩkia</span> (нужно) — родительный падеж: <span class="lt">gýdytojo</span>, <span class="lt">dúonos</span>.</p>`},
+{id:'daugiskaita', t:'Daugiskaita', ru:'Множественное число', html:`
+<p>Во множественном числе у каждого типа слов свои окончания. Главное — запомнить окончания одного слова каждого типа, остальные слова того же типа меняются так же.</p>
+<table><tr><th></th><th><span class="lt">výras</span></th><th><span class="lt">brólis</span></th><th><span class="lt">knygà</span></th><th><span class="lt">parduotùvė</span></th></tr><tr><td>кто? что?</td><td><span class="lt">výrai</span></td><td><span class="lt">bróliai</span></td><td><span class="lt">knỹgos</span></td><td><span class="lt">parduotùvės</span></td></tr><tr><td>кого? чего?</td><td><span class="lt">výrų</span></td><td><span class="lt">brólių</span></td><td><span class="lt">knỹgų</span></td><td><span class="lt">parduotùvių</span></td></tr><tr><td>кому? чему?</td><td><span class="lt">výrams</span></td><td><span class="lt">bróliams</span></td><td><span class="lt">knỹgoms</span></td><td><span class="lt">parduotùvėms</span></td></tr><tr><td>кого? что?</td><td><span class="lt">výrus</span></td><td><span class="lt">brólius</span></td><td><span class="lt">knygàs</span></td><td><span class="lt">parduotuvès</span></td></tr><tr><td>кем? чем?</td><td><span class="lt">výrais</span></td><td><span class="lt">bróliais</span></td><td><span class="lt">knỹgomis</span></td><td><span class="lt">parduotùvėmis</span></td></tr><tr><td>где?</td><td><span class="lt">výruose</span></td><td><span class="lt">bróliuose</span></td><td><span class="lt">knỹgose</span></td><td><span class="lt">parduotùvėse</span></td></tr></table>
+<p><b>Подсказки:</b></p><p>• «Много, нет, без» — родительный мн. ч. почти всегда на <b>-ų</b>: <span class="lt">daũg parduotùvių</span>, <span class="lt">nėrà bìlietų</span>.</p><p>• «Кому?» мн. ч. — <b>-ams</b> / <b>-oms</b> / <b>-ėms</b>: <span class="lt">draugáms</span>, <span class="lt">mamóms</span>.</p><p>• Ударение во множественном числе часто переходит на окончание: <span class="lt">vaĩkas → vaikaĩ</span>, <span class="lt">dienà → dienų̃</span>. Поэтому формы лучше учить вместе с ударением — тренажёр окончаний покажет их.</p>`},
+{id:'praeitis', t:'Būtasis laikas', ru:'Прошедшее время', html:`
+<p>Прошедшее время строится от формы «он/она вчера…» (3-е лицо). Она бывает двух типов: на <b>-o</b> и на <b>-ė</b>. Формы «он», «она» и «они» одинаковые.</p>
+<table><tr><th></th><th><span class="lt">dìrbti</span></th><th><span class="lt">gyvénti</span></th><th><span class="lt">válgyti</span></th><th><span class="lt">matýti</span></th></tr><tr><td><span class="lt">àš</span></td><td><span class="lt">dìrbau</span></td><td><span class="lt">gyvenaũ</span></td><td><span class="lt">válgiau</span></td><td><span class="lt">mačiaũ</span></td></tr><tr><td><span class="lt">tù</span></td><td><span class="lt">dìrbai</span></td><td><span class="lt">gyvenaĩ</span></td><td><span class="lt">válgei</span></td><td><span class="lt">mateĩ</span></td></tr><tr><td><span class="lt">jìs, jì, jiẽ</span></td><td><span class="lt">dìrbo</span></td><td><span class="lt">gyvẽno</span></td><td><span class="lt">válgė</span></td><td><span class="lt">mãtė</span></td></tr><tr><td><span class="lt">mẽs</span></td><td><span class="lt">dìrbome</span></td><td><span class="lt">gyvẽnome</span></td><td><span class="lt">válgėme</span></td><td><span class="lt">mãtėme</span></td></tr><tr><td><span class="lt">jū̃s</span></td><td><span class="lt">dìrbote</span></td><td><span class="lt">gyvẽnote</span></td><td><span class="lt">válgėte</span></td><td><span class="lt">mãtėte</span></td></tr></table>
+<p><b>Тип -o</b> (<span class="lt">dìrbo</span>): <span class="lt">-au, -ai, -o, -ome, -ote</span>.<br><b>Тип -ė</b> (<span class="lt">válgė</span>): <span class="lt">-iau, -ei, -ė, -ėme, -ėte</span>.</p><p>Перед <b>-iau</b> буква t становится č, d — dž: <span class="lt">mãtė → mačiaũ</span>, <span class="lt">skaĩtė → skaičiaũ</span>.</p><p>Самые нужные: <span class="lt">bùvo</span> (был) → <span class="lt">àš buvaũ</span>; <span class="lt">ė̃jo</span> (шёл) → <span class="lt">àš ėjaũ</span>.</p>`},
+{id:'ateitis', t:'Būsimasis laikas', ru:'Будущее время', html:`
+<p>Будущее время — самое простое. Берём неопределённую форму, убираем <b>-ti</b> и добавляем <b>-siu, -si, -s, -sime, -site</b>.</p>
+<table><tr><th></th><th><span class="lt">dìrbti</span></th><th><span class="lt">kalbė́ti</span></th><th><span class="lt">važiúoti</span></th><th><span class="lt">bū́ti</span></th></tr><tr><td><span class="lt">àš</span></td><td><span class="lt">dìrbsiu</span></td><td><span class="lt">kalbė́siu</span></td><td><span class="lt">važiúosiu</span></td><td><span class="lt">bū́siu</span></td></tr><tr><td><span class="lt">tù</span></td><td><span class="lt">dìrbsi</span></td><td><span class="lt">kalbė́si</span></td><td><span class="lt">važiúosi</span></td><td><span class="lt">bū́si</span></td></tr><tr><td><span class="lt">jìs, jì, jiẽ</span></td><td><span class="lt">dir̃bs</span></td><td><span class="lt">kalbė̃s</span></td><td><span class="lt">važiuõs</span></td><td><span class="lt">bùs</span></td></tr><tr><td><span class="lt">mẽs</span></td><td><span class="lt">dìrbsime</span></td><td><span class="lt">kalbė́sime</span></td><td><span class="lt">važiúosime</span></td><td><span class="lt">bū́sime</span></td></tr><tr><td><span class="lt">jū̃s</span></td><td><span class="lt">dìrbsite</span></td><td><span class="lt">kalbė́site</span></td><td><span class="lt">važiúosite</span></td><td><span class="lt">bū́site</span></td></tr></table>
+<p>Форма «он/они» — просто <b>-s</b>. Если ударение на последнем слоге, тон меняется на циркумфлекс: <span class="lt">kalbė́ti → kalbė̃s</span>, <span class="lt">važiúoti → važiuõs</span>. Исключение: <span class="lt">bū́ti → bùs</span>.</p><p>Если основа кончается на з/ж/ш, звук сливается с s: <span class="lt">grį̃žti → grį̃šiu</span>.</p>`},
+{id:'kiti', t:'Kitì tipai', ru:'Другие типы существительных', html:`
+<p>Кроме -as, -is, -a, -ė есть ещё несколько типов. Они встречаются реже, но среди них очень нужные слова: сын, дочь, сестра, вокзал.</p>
+<table><tr><th></th><th><span class="lt">kambarỹs</span></th><th><span class="lt">sūnùs</span></th><th><span class="lt">stotìs</span></th><th><span class="lt">sesuõ</span></th><th><span class="lt">duktė̃</span></th></tr><tr><td>кто? что?</td><td><span class="lt">kambarỹs</span></td><td><span class="lt">sūnùs</span></td><td><span class="lt">stotìs</span></td><td><span class="lt">sesuõ</span></td><td><span class="lt">duktė̃</span></td></tr><tr><td>кого? чего?</td><td><span class="lt">kam̃bario</span></td><td><span class="lt">sūnaũs</span></td><td><span class="lt">stotiẽs</span></td><td><span class="lt">seser̃s</span></td><td><span class="lt">dukter̃s</span></td></tr><tr><td>кому? чему?</td><td><span class="lt">kam̃bariui</span></td><td><span class="lt">sū́nui</span></td><td><span class="lt">stõčiai</span></td><td><span class="lt">sẽseriai</span></td><td><span class="lt">dùkteriai</span></td></tr><tr><td>кого? что?</td><td><span class="lt">kam̃barį</span></td><td><span class="lt">sū́nų</span></td><td><span class="lt">stõtį</span></td><td><span class="lt">sẽserį</span></td><td><span class="lt">dùkterį</span></td></tr><tr><td>кем? чем?</td><td><span class="lt">kam̃bariu</span></td><td><span class="lt">sūnumì</span></td><td><span class="lt">stotimì</span></td><td><span class="lt">seserimì</span></td><td><span class="lt">dukterimì</span></td></tr><tr><td>где?</td><td><span class="lt">kambaryjè</span></td><td><span class="lt">sūnujè</span></td><td><span class="lt">stotyjè</span></td><td><span class="lt">seseryjè</span></td><td><span class="lt">dukteryjè</span></td></tr></table>
+<p><b>-ys</b> (<span class="lt">kambarỹs</span>) похож на -is: <span class="lt">kam̃barį</span>, <span class="lt">kambaryjè</span>.<br><b>-us</b> (<span class="lt">sūnùs</span>): <span class="lt">sū́nų, sū́nui, sūnumì</span>.<br><b>-is женского рода</b> (<span class="lt">stotìs</span>): <span class="lt">stotiẽs, stõtį, stotyjè</span>.<br><b>sesuõ, duktė̃</b> меняют основу: <span class="lt">seser-, dukter-</span>.</p>`},
 {id:'prielinksniai', t:'Prielìnksniai', ru:'Предлоги и падежи', html:`
 <table><tr><th>Предлог</th><th>Падеж</th><th>Пример</th></tr>
 <tr><td><span class="lt">sù</span> — с</td><td>творительный</td><td><span class="lt">sù píenu</span></td></tr>
