@@ -43,9 +43,83 @@ let S = (who && readP(who)) || blank();
 let saveWarned = false;
 const save = () => {
   if (!who) return;
+  S.t = Date.now();
   try { localStorage.setItem(pkey(who), JSON.stringify(S)); }
   catch (e) { if (!saveWarned) { saveWarned = true; toast('Не получается сохранить прогресс. Откройте приложение не в приватном режиме.'); } }
+  schedulePush();
 };
+
+/* ---------- синхронизация через Firebase Firestore (REST, без SDK) ----------
+   Все телефоны семьи с одним «кодом семьи» хранят прогресс в одном документе families/<код>.
+   Код не лежит в репозитории: его создают в приложении и вводят на другом телефоне. */
+const FB = {project:'gintaras-sync', key:'AIzaSyDYD4FG4qbmWxf7Rpo4z6EKfzDu6pemjiw'};
+const FAM = 'gintaras-family', SYNCED = 'gintaras-synced';
+const famId = c => (c || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+const fmtFam = id => (id.match(/.{1,4}/g) || []).join('-');
+let fam = famId(lsGet(FAM)), syncState = '', lastSync = +(lsGet(SYNCED) || 0), pushT = null, pushWait = false;
+const syncOn = () => !!(FB.project && FB.key && fam.length === 16);
+const docUrl = (mask = []) => `https://firestore.googleapis.com/v1/projects/${FB.project}/databases/(default)/documents/families/${fam}?key=${FB.key}` + mask.map(m => '&updateMask.fieldPaths=' + m).join('');
+async function pull() {
+  const r = await fetch(docUrl(), {cache:'no-store'});
+  if (r.status === 404) return {};
+  if (!r.ok) throw new Error('pull ' + r.status);
+  const j = await r.json(), out = {};
+  for (const [k, v] of Object.entries(j.fields || {})) if (k.startsWith('p_')) { try { out[k.slice(2)] = JSON.parse(v.stringValue); } catch (e) {} }
+  return out;
+}
+async function pushP(ids, keepalive = false) {
+  const fields = {};
+  ids.forEach(id => { const v = lsGet(pkey(id)); if (v) fields['p_' + id] = {stringValue:v}; });
+  if (!Object.keys(fields).length) return;
+  const r = await fetch(docUrl(Object.keys(fields)), {method:'PATCH', headers:{'Content-Type':'application/json'}, body:JSON.stringify({fields}), keepalive});
+  if (!r.ok) throw new Error('push ' + r.status);
+}
+function markSynced() { lastSync = Date.now(); syncState = 'ok'; try { localStorage.setItem(SYNCED, String(lastSync)); } catch (e) {} }
+function schedulePush() {
+  if (!syncOn()) return;
+  pushWait = true; clearTimeout(pushT);
+  pushT = setTimeout(() => { pushWait = false; pushP([who]).then(markSynced, () => { syncState = 'err'; }); }, 2500);
+}
+/* сравниваем по времени последнего сохранения: побеждает более свежий прогресс */
+async function syncAll(quiet = true) {
+  if (!syncOn()) return false;
+  syncState = 'busy';
+  try {
+    const remote = await pull(), up = [];
+    let changed = false;
+    for (const p of PROFILES) {
+      const loc = readP(p.id), rem = remote[p.id], lt = loc ? loc.t || 0 : -1, rt = rem ? rem.t || 0 : -1;
+      if (rt > lt && !(p.id === who && session)) {
+        localStorage.setItem(pkey(p.id), JSON.stringify(rem));
+        if (p.id === who) { S = Object.assign(blank(), rem); changed = true; }
+      } else if (lt > rt && loc) up.push(p.id);
+    }
+    if (up.length) await pushP(up);
+    markSynced();
+    if (!quiet) toast('Синхронизировано');
+    if (!session) render();
+    return changed;
+  } catch (e) {
+    syncState = 'err'; if (!quiet) toast('Нет связи с сервером — попробуйте позже'); if (!session) render(); return false;
+  }
+}
+function setFamily(code, fresh) {
+  const id = famId(code);
+  if (id.length !== 16) { toast('В коде семьи должно быть 16 букв и цифр'); return; }
+  fam = id; try { localStorage.setItem(FAM, id); } catch (e) {}
+  toast(fresh ? 'Код семьи создан' : 'Код принят, загружаю прогресс…');
+  syncAll(fresh);
+}
+function newFamily() {
+  const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', b = crypto.getRandomValues(new Uint8Array(16));
+  setFamily([...b].map(x => A[x % 32]).join(''), true);
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden' && pushWait && syncOn()) { clearTimeout(pushT); pushWait = false; pushP([who], true).then(markSynced, () => {}); }
+  if (document.visibilityState === 'visible') syncAll();
+});
+const ago = t => { if (!t) return 'ещё не было'; const m = Math.round((Date.now() - t) / 6e4);
+  return m < 1 ? 'только что' : m < 60 ? `${m} мин назад` : m < 1440 ? `${Math.round(m / 60)} ч назад` : new Date(t).toLocaleDateString('ru-RU'); };
 function pickProfile(id) {
   const p = PROFILES.find(x => x.id === id); if (!p) return;
   let st = readP(id);
@@ -56,6 +130,7 @@ function pickProfile(id) {
   }
   who = id; S = st; try { localStorage.setItem(WHO, id); } catch (e) {}
   save(); session = null; location.hash = '#today'; render(); scrollTo(0, 0);
+  syncAll();
 }
 function logout() { who = ''; try { localStorage.removeItem(WHO); } catch (e) {} S = blank(); session = null; render(); scrollTo(0, 0); }
 /* просим браузер не стирать данные при нехватке места */
@@ -170,7 +245,11 @@ const stars = n => `<span class="stars" aria-label="${n} из 3">${'★'.repeat(
 const PICK = () => `<div class="pick">${MASCOT('happy', 96)}<h1 class="lt">Lãbas!</h1><p class="lead">Кто сейчас занимается?</p>
   ${PROFILES.map(p => { const st = readP(p.id);
     return `<button class="card who" data-act="who" data-id="${p.id}"><span class="ava big">${esc(p.ru[0])}</span><span><b>${esc(p.ru)}</b><em>${st ? `Уровень ${Math.floor(st.amber / 150) + 1} · ${st.amber} янтаря` : 'Ещё не начинал(а)'}</em></span></button>`; }).join('')}
-  <p class="mut c">У каждого свой прогресс. Сменить можно в любой момент во вкладке «Я».</p></div>`;
+  <p class="mut c">У каждого свой прогресс. Сменить можно в любой момент во вкладке «Я».</p>
+  ${FB.project && !fam ? `<details class="card famq"><summary><b>Уже занимались на другом телефоне?</b></summary>
+    <p class="mut">Введите код семьи — его можно посмотреть на том телефоне во вкладке «Я».</p>
+    <input id="famin" class="inp" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX">
+    <button class="btn wide" data-act="famset">Загрузить прогресс</button></details>` : fam && syncState === 'busy' ? '<p class="mut c">Загружаю прогресс…</p>' : ''}</div>`;
 function head() {
   const a = document.querySelector('.ava'); if (a) { const p = PROFILES.find(x => x.id === who); a.textContent = p ? p.ru[0] : 'Я'; }
   document.getElementById('amber').textContent = S.amber;
@@ -273,6 +352,17 @@ me() {
    <label class="chk"><input type="checkbox" id="ss" ${S.showStress ? 'checked' : ''}> Показывать ударения</label>
    <label class="chk"><input type="checkbox" id="sr" ${S.showRu ? 'checked' : ''}> Показывать перевод в диалогах</label>
    <button class="btn" data-act="saveset">Сохранить</button></div>
+  ${FB.project ? `<h2 class="sh">Синхронизация</h2>
+  <div class="card set">${fam ? `<p>Прогресс сохраняется в интернете и сам подтягивается на всех телефонах с этим кодом семьи:</p>
+   <p class="famcode">${fmtFam(fam)}</p>
+   <p class="mut">Последняя синхронизация: ${syncState === 'busy' ? 'идёт…' : syncState === 'err' ? 'не удалась (нет интернета?)' : ago(lastSync)}</p>
+   <div class="row"><button class="btn ghost" data-act="famsync">Синхронизировать</button><button class="btn ghost" data-act="famcopy">Скопировать код</button></div>
+   <div class="row"><button class="btn ghost warn" data-act="famoff">${famArm ? 'Точно отключить?' : 'Отключить на этом телефоне'}</button></div>`
+   : `<p class="mut">Сейчас прогресс хранится только на этом телефоне. Включите синхронизацию, чтобы он не пропал при смене или сбросе телефона.</p>
+   <button class="btn wide" data-act="famnew">Создать код семьи</button>
+   <p class="mut">Код уже есть на другом телефоне? Введите его:</p>
+   <input id="famin" class="inp" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX">
+   <button class="btn ghost wide" data-act="famset">Подключить</button>`}</div>` : ''}
   <h2 class="sh">Резервная копия</h2>
   <div class="card set"><p class="mut">Прогресс хранится на этом телефоне, отдельно для каждого ученика. Скопируйте код, чтобы перенести его на другое устройство.</p>
    <div class="row"><button class="btn ghost" data-act="copy">Скопировать код</button></div>
@@ -281,7 +371,7 @@ me() {
   <p class="legend">Ударения расставлены по словарным нормам. Если преподаватель поправит какое-то слово, верьте преподавателю.</p>`;
 }
 };
-let wordsTopic = '', resetArm = false;
+let wordsTopic = '', resetArm = false, famArm = false;
 
 /* ---------- сессии ---------- */
 const SES = {};
@@ -575,6 +665,11 @@ document.addEventListener('click', e => {
       if (s.i >= s.p.length && s.score > S.stressBest) { S.stressBest = s.score; save(); checkBadges(); }
       render(); break;
     case 'who': pickProfile(b.dataset.id); break;
+    case 'famnew': newFamily(); render(); break;
+    case 'famset': setFamily(document.getElementById('famin').value, false); render(); break;
+    case 'famsync': syncAll(false); render(); break;
+    case 'famcopy': { const c = fmtFam(fam); try { navigator.clipboard.writeText(c).then(() => toast('Код скопирован'), () => toast(c)); } catch (err) { toast(c); } break; }
+    case 'famoff': if (!famArm) { famArm = true; render(); } else { famArm = false; fam = ''; try { localStorage.removeItem(FAM); } catch (err) {} toast('Синхронизация отключена на этом телефоне'); render(); } break;
     case 'logout': logout(); break;
     case 'setname': { const v = document.getElementById('nm').value.trim(); if (v) { S.name = v; save(); render(); } break; }
     case 'saveset': S.name = document.getElementById('nm').value.trim(); S.goal = +document.getElementById('goal').value; S.newPerDay = +document.getElementById('npd').value;
@@ -592,5 +687,6 @@ document.addEventListener('keydown', e => {
 });
 
 render();
+syncAll();
 if ('serviceWorker' in navigator && location.protocol === 'https:') { try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {} }
 }
