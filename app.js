@@ -33,7 +33,7 @@ const stressIdx = sy => sy.findIndex(s => /[̀́̃]/.test(s.normalize('NFD')));
 
 /* ---------- состояние ---------- */
 /* Профили: у каждого свой прогресс. Паролей нет — просто выбор «кто занимается». */
-const PROFILES = [{id:'vika', ru:'Вика', lt:'Vika'}, {id:'andrej', ru:'Андрей', lt:'Andrejus'}];
+const PROFILES = [{id:'vika', ru:'Вика', lt:'Vika'}, {id:'andrej', ru:'Андрей', lt:'Andrejus'}, {id:'danik', ru:'Даник', lt:'Danikas'}];
 const LEGACY = 'gintaras-v1', WHO = 'gintaras-who', pkey = id => 'gintaras-p-' + id;
 const blank = () => ({name:'', amber:0, days:{}, streak:0, last:null, freezes:0, stars:{}, cards:{}, stressBest:0, lessons:{}, goal:30, newPerDay:7, newDays:{}, showStress:true, showRu:true, badges:[]});
 const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
