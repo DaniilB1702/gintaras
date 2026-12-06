@@ -32,11 +32,36 @@ function sylls(w) {
 const stressIdx = sy => sy.findIndex(s => /[̀́̃]/.test(s.normalize('NFD')));
 
 /* ---------- состояние ---------- */
-const KEY = 'gintaras-v1';
+/* Профили: у каждого свой прогресс. Паролей нет — просто выбор «кто занимается». */
+const PROFILES = [{id:'vika', ru:'Вика', lt:'Vika'}, {id:'andrej', ru:'Андрей', lt:'Andrejus'}];
+const LEGACY = 'gintaras-v1', WHO = 'gintaras-who', pkey = id => 'gintaras-p-' + id;
 const blank = () => ({name:'', amber:0, days:{}, streak:0, last:null, freezes:0, stars:{}, cards:{}, stressBest:0, lessons:{}, goal:30, newPerDay:7, newDays:{}, showStress:true, showRu:true, badges:[]});
-let S = blank();
-try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) S = Object.assign(blank(), s); } catch (e) {}
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const readP = id => { try { const o = JSON.parse(lsGet(pkey(id)) || 'null'); return o ? Object.assign(blank(), o) : null; } catch (e) { return null; } };
+let who = PROFILES.some(p => p.id === lsGet(WHO)) ? lsGet(WHO) : '';
+let S = (who && readP(who)) || blank();
+let saveWarned = false;
+const save = () => {
+  if (!who) return;
+  try { localStorage.setItem(pkey(who), JSON.stringify(S)); }
+  catch (e) { if (!saveWarned) { saveWarned = true; toast('Не получается сохранить прогресс. Откройте приложение не в приватном режиме.'); } }
+};
+function pickProfile(id) {
+  const p = PROFILES.find(x => x.id === id); if (!p) return;
+  let st = readP(id);
+  if (!st) { /* первый вход: забираем прогресс, накопленный до появления профилей */
+    let old = null; try { old = JSON.parse(lsGet(LEGACY) || 'null'); } catch (e) {}
+    st = Object.assign(blank(), old || {}); if (!st.name) st.name = p.lt;
+    if (old) try { localStorage.removeItem(LEGACY); } catch (e) {}
+  }
+  who = id; S = st; try { localStorage.setItem(WHO, id); } catch (e) {}
+  save(); session = null; location.hash = '#today'; render(); scrollTo(0, 0);
+}
+function logout() { who = ''; try { localStorage.removeItem(WHO); } catch (e) {} S = blank(); session = null; render(); scrollTo(0, 0); }
+/* просим браузер не стирать данные при нехватке места */
+try { navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => {}); } catch (e) {}
+const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const standalone = navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
 const day = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const dayDiff = (a, b) => Math.round((new Date(b + 'T12:00') - new Date(a + 'T12:00')) / 864e5);
 const nm = () => (S.name || 'Ona').split(' ')[0];
@@ -135,7 +160,12 @@ const FLAME = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M
 const stars = n => `<span class="stars" aria-label="${n} из 3">${'★'.repeat(n)}<span class="dim">${'★'.repeat(3 - n)}</span></span>`;
 
 /* ---------- шапка и навигация ---------- */
+const PICK = () => `<div class="pick">${MASCOT('happy', 96)}<h1 class="lt">Lãbas!</h1><p class="lead">Кто сейчас занимается?</p>
+  ${PROFILES.map(p => { const st = readP(p.id);
+    return `<button class="card who" data-act="who" data-id="${p.id}"><span class="ava big">${esc(p.ru[0])}</span><span><b>${esc(p.ru)}</b><em>${st ? `Уровень ${Math.floor(st.amber / 150) + 1} · ${st.amber} янтаря` : 'Ещё не начинал(а)'}</em></span></button>`; }).join('')}
+  <p class="mut c">У каждого свой прогресс. Сменить можно в любой момент во вкладке «Я».</p></div>`;
 function head() {
+  const a = document.querySelector('.ava'); if (a) { const p = PROFILES.find(x => x.id === who); a.textContent = p ? p.ru[0] : 'Я'; }
   document.getElementById('amber').textContent = S.amber;
   document.getElementById('streak').textContent = streakAlive() ? S.streak : 0;
 }
@@ -143,6 +173,7 @@ const ROUTES = ['today', 'path', 'stress', 'words', 'grammar', 'me'];
 const route = () => { const h = location.hash.slice(1); return ROUTES.includes(h) ? h : 'today'; };
 let session = null;
 function render() {
+  if (!who) { document.body.classList.add('in-session'); view.innerHTML = PICK(); return; }
   head();
   document.body.classList.toggle('in-session', !!session);
   if (session) { view.innerHTML = SES[session.type](); ltFix(); afterSession(); return; }
@@ -170,7 +201,7 @@ today() {
     <div class="goal">${ring(t, S.goal)}<div><b>${t} / ${S.goal}</b><span>янтаря сегодня</span></div>
       <div class="sk">${FLAME}<b>${streakAlive() ? S.streak : 0}</b><span>${S.freezes ? `дней · заморозок ${S.freezes}` : 'дней подряд'}</span></div></div>
   </section>
-  ${S.name ? '' : `<section class="card ask"><label for="nm"><b>Как вас зовут?</b><span>Имя нужно для диалогов: «Màno var̃das …»</span></label><div class="row"><input id="nm" placeholder="Например, Olga" autocomplete="given-name"><button class="btn" data-act="setname">Сохранить</button></div></section>`}
+  ${isIOS && !standalone ? `<section class="card warnbox"><b>Чтобы прогресс не потерялся</b><p>Сейчас приложение открыто в браузере. Safari может со временем стереть прогресс, а во встроенном браузере Telegram или WhatsApp он не сохраняется вовсе.</p><p>Откройте эту страницу в <b>Safari</b> → кнопка «Поделиться» → <b>«На экран Домой»</b>, и занимайтесь через появившуюся иконку.</p></section>` : ''}
   <h2 class="sh">На сегодня</h2>
   ${pt ? `<button class="card task hi" data-act="scene" data-id="${pt.id}"><span class="tico">${icon(pt.icon)}</span><span><small>Разговор · урок уже пройден</small><b class="lt">${esc(sceneOf(pt.id).t)}</b><em>Примените фразы урока в разговоре</em></span>${stars(0)}</button>` : ''}
   ${nx ? `<button class="card task ${pt ? '' : 'hi'}" data-act="lstart" data-id="${nx.id}"><span class="tico">${icon(nx.icon)}</span><span><small>${Object.keys(S.lessons).length ? 'Новый урок' : 'Первый урок'}</small><b class="lt">${esc(nx.t)}</b><em>${esc(nx.ru)}</em><span class="steps">Учим → Правило → Тренировка${sceneOf(nx.id) ? ' → Разговор' : ''}</span></span></button>`
@@ -213,8 +244,10 @@ grammar() {
 },
 me() {
   const got = S.badges.length;
-  return `<div class="hero me">${MASCOT('happy', 64)}<div><h1>${esc(S.name || 'Мой профиль')}</h1><p>Уровень ${level()} · ${S.amber} янтаря · до следующего ${150 - S.amber % 150}</p></div></div>
+  const pr = PROFILES.find(x => x.id === who), other = PROFILES.filter(x => x.id !== who);
+  return `<div class="hero me">${MASCOT('happy', 64)}<div><h1>${esc(pr ? pr.ru : 'Мой профиль')}</h1><p>Уровень ${level()} · ${S.amber} янтаря · до следующего ${150 - S.amber % 150}</p></div></div>
   <div class="stats"><div><b>${streakAlive() ? S.streak : 0}</b><span>дней подряд</span></div><div><b>${Object.keys(S.stars).length}/${C.scenes.length}</b><span>сцен</span></div><div><b>${learned()}</b><span>слов выучено</span></div></div>
+  <button class="btn ghost wide" data-act="logout">Сменить ученика${other.length === 1 ? ': ' + esc(other[0].ru) : ''}</button>
   <h2 class="sh">Значки · ${got} из ${BADGES.length}</h2>
   <div class="badges">${BADGES.map(b => `<div class="bd ${S.badges.includes(b.id) ? 'on' : ''}">${AMBER}<b>${esc(b.t)}</b><span>${esc(b.d)}</span></div>`).join('')}</div>
   <h2 class="sh">Экзамен A2 на ПМЖ</h2>
@@ -223,14 +256,14 @@ me() {
    <p><b>Как готовиться здесь:</b> говорение — сцены, особенно «Apiẽ savè»; письмо — режим «Написать» в диалогах; лексика и чтение — «Слова» и «Правила»; произношение — «Ударение».</p></div>
   <h2 class="sh">Настройки</h2>
   <div class="card set">
-   <label>Имя<input id="nm" value="${esc(S.name)}" placeholder="Например, Olga"></label>
+   <label>Имя в диалогах<input id="nm" value="${esc(S.name)}" placeholder="Например, Olga"></label>
    <label>Цель в день<select id="goal">${[20, 30, 50, 80].map(v => `<option ${S.goal === v ? 'selected' : ''} value="${v}">${v} янтаря</option>`).join('')}</select></label>
    <label>Новых слов в день<select id="npd">${[5, 7, 10, 15].map(v => `<option ${S.newPerDay === v ? 'selected' : ''} value="${v}">${v}</option>`).join('')}</select></label>
    <label class="chk"><input type="checkbox" id="ss" ${S.showStress ? 'checked' : ''}> Показывать ударения</label>
    <label class="chk"><input type="checkbox" id="sr" ${S.showRu ? 'checked' : ''}> Показывать перевод в диалогах</label>
    <button class="btn" data-act="saveset">Сохранить</button></div>
   <h2 class="sh">Резервная копия</h2>
-  <div class="card set"><p class="mut">Прогресс хранится на этом телефоне. Скопируйте код, чтобы перенести его на другое устройство.</p>
+  <div class="card set"><p class="mut">Прогресс хранится на этом телефоне, отдельно для каждого ученика. Скопируйте код, чтобы перенести его на другое устройство.</p>
    <div class="row"><button class="btn ghost" data-act="copy">Скопировать код</button></div>
    <textarea id="bk" rows="3" placeholder="Вставьте сюда код прогресса"></textarea>
    <div class="row"><button class="btn ghost" data-act="restore">Восстановить</button><button class="btn ghost warn" data-act="reset">${resetArm ? 'Точно стереть всё?' : 'Начать заново'}</button></div></div>
@@ -496,6 +529,8 @@ document.addEventListener('click', e => {
     case 'snext': s.i++; s.ans = null;
       if (s.i >= s.p.length && s.score > S.stressBest) { S.stressBest = s.score; save(); checkBadges(); }
       render(); break;
+    case 'who': pickProfile(b.dataset.id); break;
+    case 'logout': logout(); break;
     case 'setname': { const v = document.getElementById('nm').value.trim(); if (v) { S.name = v; save(); render(); } break; }
     case 'saveset': S.name = document.getElementById('nm').value.trim(); S.goal = +document.getElementById('goal').value; S.newPerDay = +document.getElementById('npd').value;
       S.showStress = document.getElementById('ss').checked; S.showRu = document.getElementById('sr').checked; save(); toast('Сохранено'); render(); break;
@@ -503,7 +538,7 @@ document.addEventListener('click', e => {
       const done = () => toast('Код скопирован');
       try { navigator.clipboard.writeText(code).then(done, () => { document.getElementById('bk').value = code; toast('Скопируйте код из поля ниже'); }); } catch (err) { document.getElementById('bk').value = code; toast('Скопируйте код из поля ниже'); } break; }
     case 'restore': try { const o = JSON.parse(decodeURIComponent(escape(atob(document.getElementById('bk').value.trim())))); S = Object.assign(blank(), o); save(); toast('Прогресс восстановлен'); render(); } catch (err) { toast('Код не подошёл'); } break;
-    case 'reset': if (!resetArm) { resetArm = true; render(); } else { resetArm = false; S = blank(); save(); toast('Прогресс сброшен'); render(); } break;
+    case 'reset': if (!resetArm) { resetArm = true; render(); } else { resetArm = false; S = Object.assign(blank(), {name:(PROFILES.find(x => x.id === who) || {}).lt || ''}); save(); toast('Прогресс сброшен'); render(); } break;
   }
 });
 document.addEventListener('keydown', e => {
