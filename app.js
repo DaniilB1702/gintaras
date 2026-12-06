@@ -92,7 +92,9 @@ const LES = C.lessons, LBY = Object.fromEntries(LES.map(l => [l.id, l]));
 const ruleOf = l => typeof l.rule === 'string' ? C.grammar.find(g => g.id === l.rule) : l.rule;
 const sceneOf = id => C.scenes.find(x => x.id === id);
 LES.forEach(l => l.items.forEach((it, i) => { if (!it.u) { const w = {id:'L-' + l.id + '-' + i, lt:it.lt, ru:it.ru, topic:'lesson'}; WORDS.push(w); W[w.id] = w; } }));
-const nextLesson = () => LES.find(l => !S.lessons[l.id]);
+const ORDER = C.chapters.flatMap(c => c.lessons).map(id => LBY[id]).filter(Boolean);
+const nextLesson = () => ORDER.find(l => !S.lessons[l.id]);
+const GLES = LES.filter(l => l.drills);
 const pendingTalk = () => LES.find(l => S.lessons[l.id] && sceneOf(l.id) && !S.stars[l.id]);
 const now = () => Date.now();
 const dueIds = () => Object.keys(S.cards).filter(id => W[id] && S.cards[id].due <= now());
@@ -127,6 +129,7 @@ const BADGES = [
   {id:'words25', t:'25 слов', d:'Начать учить 25 слов', ok:() => Object.keys(S.cards).length >= 25},
   {id:'learned50', t:'50 выучено', d:'Довести 50 слов до «выучено»', ok:() => learned() >= 50},
   {id:'stress10', t:'Слух на ударение', d:'10 из 10 в игре на ударение', ok:() => S.stressBest >= 10},
+  {id:'grammar', t:'Грамматик', d:'Пройти все уроки грамматики', ok:() => GLES.every(l => S.lessons[l.id])},
   {id:'amber500', t:'Горсть янтаря', d:'Собрать 500 янтаря', ok:() => S.amber >= 500}
 ];
 function checkBadges() { BADGES.forEach(b => { if (!S.badges.includes(b.id) && b.ok()) { S.badges.push(b.id); save(); toast('Новый значок: ' + b.t); } }); }
@@ -143,6 +146,10 @@ const ICON = {
   cross:'<rect x="3" y="3" width="18" height="18" rx="5" fill="var(--i1)"/><path d="M10 7h4v3h3v4h-3v3h-4v-3H7v-4h3z" fill="var(--i2)"/>',
   clip:'<rect x="5" y="4" width="14" height="17" rx="3" fill="var(--i1)"/><rect x="9" y="2.5" width="6" height="4" rx="1.5" fill="var(--i3)"/><path d="M8.5 11h7M8.5 14.5h7M8.5 18h4" stroke="var(--i2)" stroke-width="2" stroke-linecap="round"/>',
   bus:'<rect x="4" y="3" width="16" height="15" rx="4" fill="var(--i1)"/><rect x="6.5" y="6" width="11" height="5" rx="1.5" fill="var(--i2)"/><circle cx="8" cy="15" r="1.4" fill="var(--i3)"/><circle cx="16" cy="15" r="1.4" fill="var(--i3)"/><path d="M7 18v2.5M17 18v2.5" stroke="var(--i3)" stroke-width="2.4" stroke-linecap="round"/>',
+  user:'<circle cx="12" cy="8" r="4.5" fill="var(--i1)"/><path d="M3.5 21a8.5 8.5 0 0 1 17 0z" fill="var(--i2)"/><circle cx="10.3" cy="7.6" r=".9" fill="var(--i3)"/><circle cx="13.7" cy="7.6" r=".9" fill="var(--i3)"/>',
+  run:'<rect x="3" y="4" width="18" height="16" rx="4" fill="var(--i1)"/><path d="M7 15l3-6 3 4 2-3 2 5" stroke="var(--i3)" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+  grid:'<rect x="3" y="3" width="8" height="8" rx="2.5" fill="var(--i1)"/><rect x="13" y="3" width="8" height="8" rx="2.5" fill="var(--i2)"/><rect x="3" y="13" width="8" height="8" rx="2.5" fill="var(--i2)"/><rect x="13" y="13" width="8" height="8" rx="2.5" fill="var(--i1)"/><path d="M15 17h4" stroke="var(--i3)" stroke-width="2" stroke-linecap="round"/>',
+  arrow:'<rect x="3" y="3" width="18" height="18" rx="5" fill="var(--i1)"/><path d="M7 12h9M13 8l4 4-4 4" stroke="var(--i3)" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
   talk:'<path d="M3 6a3 3 0 0 1 3-3h9a3 3 0 0 1 3 3v5a3 3 0 0 1-3 3H9l-4 3v-3.3A3 3 0 0 1 3 11z" fill="var(--i1)"/><path d="M10 17h5l4 3v-3a3 3 0 0 0 2-3V10" stroke="var(--i3)" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M7 8.5h7" stroke="var(--i2)" stroke-width="2" stroke-linecap="round"/>'
 };
 const icon = (k, cls = 'si') => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
@@ -204,7 +211,7 @@ today() {
   ${isIOS && !standalone ? `<section class="card warnbox"><b>Чтобы прогресс не потерялся</b><p>Сейчас приложение открыто в браузере. Safari может со временем стереть прогресс, а во встроенном браузере Telegram или WhatsApp он не сохраняется вовсе.</p><p>Откройте эту страницу в <b>Safari</b> → кнопка «Поделиться» → <b>«На экран Домой»</b>, и занимайтесь через появившуюся иконку.</p></section>` : ''}
   <h2 class="sh">На сегодня</h2>
   ${pt ? `<button class="card task hi" data-act="scene" data-id="${pt.id}"><span class="tico">${icon(pt.icon)}</span><span><small>Разговор · урок уже пройден</small><b class="lt">${esc(sceneOf(pt.id).t)}</b><em>Примените фразы урока в разговоре</em></span>${stars(0)}</button>` : ''}
-  ${nx ? `<button class="card task ${pt ? '' : 'hi'}" data-act="lstart" data-id="${nx.id}"><span class="tico">${icon(nx.icon)}</span><span><small>${Object.keys(S.lessons).length ? 'Новый урок' : 'Первый урок'}</small><b class="lt">${esc(nx.t)}</b><em>${esc(nx.ru)}</em><span class="steps">Учим → Правило → Тренировка${sceneOf(nx.id) ? ' → Разговор' : ''}</span></span></button>`
+  ${nx ? `<button class="card task ${pt ? '' : 'hi'}" data-act="lstart" data-id="${nx.id}"><span class="tico">${icon(nx.icon)}</span><span><small>${Object.keys(S.lessons).length ? 'Новый урок' : 'Первый урок'}</small><b class="lt">${esc(nx.t)}</b><em>${esc(nx.ru)}</em><span class="steps">${nx.drills ? 'Правило → Примеры → Упражнения' : `Учим → Правило → Тренировка${sceneOf(nx.id) ? ' → Разговор' : ''}`}</span></span></button>`
      : (pt ? '' : `<button class="card task" data-act="scene" data-id="${sc.id}"><span class="tico">${icon(sc.icon)}</span><span><small>Повторить разговор</small><b class="lt">${esc(sc.t)}</b><em>${esc(sc.ru)}</em></span>${stars(S.stars[sc.id] || 0)}</button>`)}
   <button class="card task" data-act="words"><span class="tico words">${due + nl}</span><span><small>Слова</small><b>${due ? `Повторить: ${due}` : 'Повторений нет'}${nl ? ` · новых: ${nl}` : ''}</b><em>${learned()} выучено из ${WORDS.length}</em></span></button>
   <button class="card task" data-act="stress" data-mode="where"><span class="tico acc">á</span><span><small>Игра</small><b>Где ударение?</b><em>10 слов · лучший результат ${S.stressBest}/10</em></span></button>
@@ -216,7 +223,7 @@ path() {
   return `<h1 class="pt lt">Kẽlias</h1><p class="lead">Каждый урок: сначала новые фразы и правило, потом тренировка, и в конце — разговор, где всё это пригодится.</p>` +
   C.chapters.map((ch, ci) => `<section class="chap"><div class="chh"><span class="chn">${ci + 1}</span><div><b class="lt">${esc(ch.t)}</b><span>${esc(ch.ru)}</span></div></div>
    <div class="trail">${ch.lessons.map((id, i) => { const l = LBY[id], st = S.stars[id] || 0, ok = S.lessons[id], sc = sceneOf(id);
-     return `<button class="node ${i % 2 ? 'r' : 'l'} ${ok ? 'done' : ''} ${hot === id ? 'next' : ''}" data-act="lesson" data-id="${id}"><span class="disc">${icon(l.icon, 'ni')}</span><span class="nl"><b class="lt">${esc(l.t)}</b><em>${esc(l.ru)}</em><span class="steps">${ok ? '✓ урок' : 'урок'}${sc ? ` · разговор ${stars(st)}` : ''}</span></span></button>`; }).join('')}</div></section>`).join('');
+     return `<button class="node ${i % 2 ? 'r' : 'l'} ${ok ? 'done' : ''} ${hot === id ? 'next' : ''}" data-act="lesson" data-id="${id}"><span class="disc">${icon(l.icon, 'ni')}</span><span class="nl"><b class="lt">${esc(l.t)}</b><em>${esc(l.ru)}</em><span class="steps">${ok ? '✓ ' : ''}${l.drills ? 'грамматика' : 'урок'}${sc ? ` · разговор ${stars(st)}` : ''}</span></span></button>`; }).join('')}</div></section>`).join('');
 },
 stress() {
   return `<h1 class="pt lt">Kir̃tis</h1><p class="lead">Ударение в литовском свободное, поэтому его тренируем отдельно. Слова берутся из вашего словаря.</p>
@@ -239,8 +246,12 @@ words() {
     return `<button class="card tp" data-act="topic" data-id="${t.id}"><b class="lt">${esc(t.t)}</b><em>${esc(t.ru)}</em><span class="pbar"><i style="width:${Math.round(k / n * 100)}%"></i></span><small>${k} из ${n}</small></button>`; }).join('')}</div>`;
 },
 grammar() {
-  return `<h1 class="pt lt">Gramãtika</h1><p class="lead">Короткие правила с опорой на русский. Всё, что встречается в сценах.</p>` +
-  C.grammar.map(g => `<details class="card rule"><summary><b class="lt">${esc(g.t)}</b> · ${esc(g.ru)}</summary><div class="rb">${g.html}</div></details>`).join('');
+  const gl = id => GLES.find(l => l.rule === id);
+  return `<h1 class="pt lt">Gramãtika</h1><p class="lead">Короткие правила с опорой на русский и упражнения к ним.</p>
+  <button class="card game" data-act="drill" data-id="mix"><span class="gbig">${icon('grid', 'ni')}</span><span><b>Смешанная тренировка</b><em>12 заданий: местоимения, глаголы, падежи и предлоги вперемешку</em></span></button>` +
+  C.grammar.map(g => { const l = gl(g.id);
+    return `<details class="card rule"><summary><b class="lt">${esc(g.t)}</b> · ${esc(g.ru)}${l ? `<span class="gtag">${S.lessons[l.id] ? '✓ ' : ''}упражнения</span>` : ''}</summary><div class="rb">${g.html}</div>
+    ${l ? `<button class="btn wide" data-act="${S.lessons[l.id] ? 'drill' : 'lstart'}" data-id="${l.id}">${S.lessons[l.id] ? 'Тренировать' : 'Пройти урок с упражнениями'}</button>` : ''}</details>`; }).join('');
 },
 me() {
   const got = S.badges.length;
@@ -409,13 +420,26 @@ function afterSession() { const c = document.getElementById('chat'); if (c) c.sc
 /* урок: учим → правило → тренировка → готово */
 const wordsOf = t => t.replace(/[.,!?…]/g, '').split(' ').filter(Boolean);
 const shuffle = a => { const r = [...a]; for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; };
-function startLesson(id) { const l = LBY[id]; session = {type:'lesson', l, stage:'learn', i:0, earned:0, ex:[], ei:0}; render(); speak(l.items[0].lt); }
+function startLesson(id) { const l = LBY[id]; session = {type:'lesson', l, stage:l.drills ? 'rule' : 'learn', i:0, earned:0, ex:[], ei:0}; render(); scrollTo(0, 0); if (!l.drills) speak(l.items[0].lt); }
+function startPractice() { const s = session; s.ex = buildEx(s.l); s.ei = 0; s.stage = 'practice'; render(); scrollTo(0, 0); }
+/* тренировка без урока: одна тема или смесь всех */
+function startDrill(id) {
+  const l = id === 'mix' ? {id:'mix', t:'Mišrì treniruõtė', ru:'Смешанная тренировка', icon:'grid', drills:shuffle(GLES.flatMap(x => x.drills)).slice(0, 12)} : LBY[id];
+  session = {type:'lesson', l, stage:'practice', i:0, earned:0, ex:buildEx(l), ei:0, drillOnly:true}; render(); scrollTo(0, 0);
+}
 function lessonNext() {
   const s = session, l = s.l;
   if (s.i < l.items.length - 1) { s.i++; render(); speak(l.items[s.i].lt); return; }
+  if (l.drills) return startPractice();
   s.stage = 'rule'; render(); scrollTo(0, 0);
 }
+const gfull = d => d.q.replace('___', d.a);
 function buildEx(l) {
+  if (l.drills) { /* сначала выбрать форму, потом написать самому */
+    const ch = shuffle(l.drills).map(d => ({k:'D', d, opts:shuffle([d.a, ...d.o])}));
+    const ty = shuffle(l.drills.filter(d => !d.o.some(o => loose(o) === loose(d.a)))).slice(0, 5).map(d => ({k:'T', d}));
+    return [...ch, ...ty];
+  }
   const its = l.items, rec = [], prod = [];
   const others = (it, key, f) => shuffle(its.filter(x => x !== it && x[key] !== it[key] && (!f || f(x)))).slice(0, 2);
   its.forEach(it => {
@@ -432,60 +456,78 @@ function buildEx(l) {
 function exDone(ok) {
   const s = session, e = s.ex[s.ei]; e.res = ok;
   if (ok && !e.retry) { s.earned += 2; earn(2); }
-  if (!ok && !e.retry) s.ex.push({...e, res:null, sel:null, picked:[], tiles:e.tiles ? shuffle(e.tiles) : e.tiles, opts:e.opts ? shuffle(e.opts) : e.opts, retry:true});
+  if (!ok && !e.retry) s.ex.push({...e, res:null, sel:null, typed:null, picked:[], tiles:e.tiles ? shuffle(e.tiles) : e.tiles, opts:e.opts ? shuffle(e.opts) : e.opts, retry:true});
   render();
+}
+function gcheck() {
+  const s = session, e = s.ex[s.ei], i = document.getElementById('inp'); if (!i || e.res != null) return;
+  const v = i.value.trim(); if (!v) { i.focus(); return; }
+  e.typed = v; exDone(loose(v) === loose(e.d.a));
 }
 function exNext() {
   const s = session; s.ei++;
   if (s.ei >= s.ex.length) {
-    s.stage = 'ready'; const first = !S.lessons[s.l.id]; S.lessons[s.l.id] = true;
+    s.stage = 'ready';
+    if (s.drillOnly) { s.right = s.ex.filter(e => !e.retry && e.res).length; s.total = s.ex.filter(e => !e.retry).length; save(); checkBadges(); render(); return; }
+    const first = !S.lessons[s.l.id]; S.lessons[s.l.id] = true;
     s.l.items.forEach((it, i) => { const id = 'L-' + s.l.id + '-' + i; if (!it.u && !S.cards[id]) rate(id, 2); });
     if (first) { s.earned += 10; earn(10); } else save();
   }
   render();
 }
 SES.lesson = () => {
-  const s = session, l = s.l, n = l.items.length;
+  const s = session, l = s.l, n = (l.items || []).length, G = !!l.drills;
   const top = p => `${closeBtn(p)}<div class="stitle">${icon(l.icon)}<b>${L(l.t)}</b><span>${esc(l.ru)}</span></div>`;
   if (s.stage === 'learn') {
     const it = l.items[s.i];
-    return `<div class="ses">${top(s.i / n * .45)}<p class="stage">Шаг 1 из 3 · Новые фразы: ${s.i + 1} из ${n}</p>
+    return `<div class="ses">${top(G ? .2 + s.i / n * .25 : s.i / n * .45)}<p class="stage">${G ? `Шаг 2 из 3 · Примеры: ${s.i + 1} из ${n}` : `Шаг 1 из 3 · Новые фразы: ${s.i + 1} из ${n}`}</p>
      <div class="fc learn">${it.u ? '<span class="tagn">нужно понимать</span>' : '<span class="tagn say2">нужно уметь сказать</span>'}
       <div class="flt">${L(it.lt)}</div>${sayBtn(it.lt)}<div class="fru">${esc(it.ru)}</div>${it.n ? `<p class="expl">${L(it.n)}</p>` : ''}</div>
-     <div class="tray"><div class="row nav">${s.i ? '<button class="btn ghost" data-act="lprev">Назад</button>' : ''}<button class="btn grow" data-act="lnext">${s.i < n - 1 ? 'Дальше' : 'К правилу'}</button></div></div></div>`;
+     <div class="tray"><div class="row nav">${s.i || G ? '<button class="btn ghost" data-act="lprev">Назад</button>' : ''}<button class="btn grow" data-act="lnext">${s.i < n - 1 ? 'Дальше' : G ? 'К упражнениям' : 'К правилу'}</button></div></div></div>`;
   }
   if (s.stage === 'rule') {
     const r = ruleOf(l);
-    return `<div class="ses">${top(.45)}<p class="stage">Шаг 2 из 3 · Правило</p>
+    return `<div class="ses">${top(G ? .05 : .45)}<p class="stage">${G ? 'Шаг 1 из 3 · Правило: прочитайте спокойно, таблица останется в разделе «Правила»' : 'Шаг 2 из 3 · Правило'}</p>
      <div class="sbody"><div class="card rb"><h2 class="rt"><span class="lt">${esc(r.t)}</span></h2>${r.ru ? `<p class="mut">${esc(r.ru)}</p>` : ''}${r.html}</div></div>
-     <div class="tray"><div class="row nav"><button class="btn ghost" data-act="lprev">Назад</button><button class="btn grow" data-act="lpractice">Тренироваться</button></div></div></div>`;
+     <div class="tray"><div class="row nav">${G ? '' : '<button class="btn ghost" data-act="lprev">Назад</button>'}<button class="btn grow" data-act="${G ? 'lexamples' : 'lpractice'}">${G ? 'Посмотреть примеры' : 'Тренироваться'}</button></div></div></div>`;
   }
   if (s.stage === 'practice') {
     const e = s.ex[s.ei], done = e.res != null;
     let q, body;
-    if (e.k === 'A') { q = `<p class="mut">Что это значит?</p><div class="flt sm">${L(e.it.lt)}</div>${sayBtn(e.it.lt)}`;
+    const gq = d => `<div class="gq lt3">${d.q.split('___').map(x => L(x)).join(`<span class="gap">${done ? L(d.a) : '?'}</span>`)}</div><p class="ghint">Подсказка: <span class="lt2">${L(d.h)}</span></p>`;
+    if (e.k === 'D') { q = `<p class="mut">Выберите правильную форму</p>${gq(e.d)}`;
+      body = `<div class="choices">${e.opts.map((o, i) => `<button class="ch lt3 ${done ? (o === e.d.a ? 'right' : i === e.sel ? 'wrong' : '') : ''}" data-act="lchoose" data-i="${i}" ${done ? 'disabled' : ''}>${L(o)}</button>`).join('')}</div>`; }
+    else if (e.k === 'T') { q = `<p class="mut">Напишите пропущенное слово сами</p>${gq(e.d)}`;
+      body = done ? `<div class="typed ${e.res ? 'right' : 'wrong'}">${esc(e.typed)}</div>` : `<input id="inp" class="inp" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Ударения ставить не нужно">
+       <div class="keys">${'ą č ę ė į š ų ū ž'.split(' ').map(k => `<button data-act="key" data-k="${k}">${k}</button>`).join('')}</div>`; }
+    else if (e.k === 'A') { q = `<p class="mut">Что это значит?</p><div class="flt sm">${L(e.it.lt)}</div>${sayBtn(e.it.lt)}`;
       body = `<div class="choices">${e.opts.map((o, i) => `<button class="ch ${done ? (o === e.it ? 'right' : i === e.sel ? 'wrong' : '') : ''}" data-act="lchoose" data-i="${i}" ${done ? 'disabled' : ''}>${esc(o.ru)}</button>`).join('')}</div>`; }
     else if (e.k === 'B') { q = `<p class="mut">Как сказать по-литовски?</p><div class="fru big">${esc(e.it.ru)}</div>`;
       body = `<div class="choices">${e.opts.map((o, i) => `<button class="ch lt3 ${done ? (o === e.it ? 'right' : i === e.sel ? 'wrong' : '') : ''}" data-act="lchoose" data-i="${i}" ${done ? 'disabled' : ''}>${L(o.lt)}</button>`).join('')}</div>`; }
     else { q = `<p class="mut">Соберите фразу по-литовски</p><div class="fru big">${esc(e.it.ru)}</div>`;
       body = `<div class="built">${e.picked.map((t, i) => `<button class="tile" data-act="lunpick" data-i="${i}" ${done ? 'disabled' : ''}>${L(t)}</button>`).join('')}</div>
        <div class="tiles">${e.tiles.map((t, i) => `<button class="tile" data-act="lpick" data-i="${i}" ${done || e.picked.includes(t) ? 'disabled' : ''}>${L(t)}</button>`).join('')}</div>`; }
-    const fb = done ? `<div class="sys ${e.res ? 'good' : 'bad'}">${e.res ? '<b>Верно!</b>' : '<b>Не совсем.</b> Правильно:'} <span class="lt2">${L(e.it.lt)}</span> — ${esc(e.it.ru)}${e.it.n ? `<br><span class="mut">${L(e.it.n)}</span>` : ''}${!e.res ? '<br>Это задание вернётся в конце.' : ''}</div>` : '';
-    const btn = done ? '<button class="btn big" data-act="lexnext">Дальше</button>' : e.k === 'C' ? '<button class="btn big" data-act="lcheck">Проверить</button>' : '<p class="mut c">Выберите ответ</p>';
-    return `<div class="ses">${top(.45 + .55 * s.ei / s.ex.length)}<p class="stage">Шаг 3 из 3 · Тренировка: ${Math.min(s.ei + 1, s.ex.length)} из ${s.ex.length}</p>
+    const fb = !done ? '' : e.d ? `<div class="sys ${e.res ? 'good' : 'bad'}">${e.res ? '<b>Верно!</b>' : '<b>Не совсем.</b> Правильно:'} <span class="lt2">${L(gfull(e.d))}</span> — ${esc(e.d.ru)}<br><span class="mut">${L(e.d.w)}</span>${e.res && e.k === 'T' && norm(e.typed) !== norm(e.d.a) ? `<br>Засчитано. Проверьте литовские буквы: <span class="lt2">${L(e.d.a)}</span>` : ''}${!e.res ? '<br>Это задание вернётся в конце.' : ''}</div>`
+      : `<div class="sys ${e.res ? 'good' : 'bad'}">${e.res ? '<b>Верно!</b>' : '<b>Не совсем.</b> Правильно:'} <span class="lt2">${L(e.it.lt)}</span> — ${esc(e.it.ru)}${e.it.n ? `<br><span class="mut">${L(e.it.n)}</span>` : ''}${!e.res ? '<br>Это задание вернётся в конце.' : ''}</div>`;
+    const btn = done ? '<button class="btn big" data-act="lexnext">Дальше</button>' : e.k === 'C' ? '<button class="btn big" data-act="lcheck">Проверить</button>' : e.k === 'T' ? '<button class="btn big" data-act="gcheck">Проверить</button>' : '<p class="mut c">Выберите ответ</p>';
+    return `<div class="ses">${top(s.drillOnly ? s.ei / s.ex.length : .45 + .55 * s.ei / s.ex.length)}<p class="stage">${s.drillOnly ? 'Тренировка' : 'Шаг 3 из 3 · Тренировка'}: ${Math.min(s.ei + 1, s.ex.length)} из ${s.ex.length}</p>
      <div class="sgame">${q}${body}${fb}</div><div class="tray">${btn}</div></div>`;
   }
+  if (s.drillOnly) return `<div class="ses">${top(1)}<div class="tray fin">${MASCOT('happy', 84)}<p><b>Тренировка окончена!</b> С первого раза верно: ${s.right} из ${s.total}. Янтаря: +${s.earned}</p>
+   <p class="mut">${s.right === s.total ? 'Отлично, без единой ошибки!' : 'Ошибки — это нормально: каждое повторение закрепляет форму.'}</p>
+   <div class="row c"><button class="btn ghost" data-act="close">Готово</button><button class="btn" data-act="drill" data-id="${l.id}">Ещё раз</button></div></div></div>`;
   const sc = sceneOf(l.id), cnt = l.items.filter(it => !it.u).length;
   return `<div class="ses">${top(1)}<div class="tray fin">${MASCOT('happy', 84)}<p><b>Урок пройден!</b> Янтаря: +${s.earned}</p>
    <p class="mut">${cnt} фраз добавлены в повторения — они вернутся в разделе «Слова».</p>
    ${sc ? `<p>Теперь вы готовы к разговору: в нём понадобится всё, что вы только что выучили.</p><div class="row c"><button class="btn ghost" data-act="close">Позже</button><button class="btn" data-act="scene" data-id="${sc.id}">Начать разговор</button></div>`
-        : `<div class="row c"><button class="btn" data-act="close">Готово</button></div>`}</div></div>`;
+        : `<div class="row c"><button class="btn ghost" data-act="close">Готово</button>${G ? `<button class="btn" data-act="drill" data-id="${l.id}">Потренироваться ещё</button>` : ''}</div>`}</div></div>`;
 };
 SES.menu = () => {
   const l = session.l, sc = sceneOf(l.id);
   return `<div class="ses">${closeBtn(0)}<div class="menu">${MASCOT('happy', 84)}<h2 class="lt">${esc(l.t)}</h2><p class="mut">${esc(l.ru)}</p>
    ${sc ? `<button class="card task hi" data-act="scene" data-id="${sc.id}"><span class="tico">${icon(l.icon)}</span><span><small>Разговор</small><b>Поговорить</b><em>Применить фразы урока</em></span>${stars(S.stars[sc.id] || 0)}</button>` : ''}
-   <button class="card task" data-act="lstart" data-id="${l.id}"><span class="tico words">↺</span><span><small>Урок</small><b>Пройти урок ещё раз</b><em>Фразы, правило и тренировка</em></span></button></div></div>`;
+   ${l.drills ? `<button class="card task hi" data-act="drill" data-id="${l.id}"><span class="tico">${icon(l.icon)}</span><span><small>Упражнения</small><b>Потренироваться</b><em>Выбрать и написать формы — в новом порядке</em></span></button>` : ''}
+   <button class="card task" data-act="lstart" data-id="${l.id}"><span class="tico words">↺</span><span><small>Урок</small><b>Пройти урок ещё раз</b><em>${l.drills ? 'Правило, примеры и упражнения' : 'Фразы, правило и тренировка'}</em></span></button></div></div>`;
 };
 
 /* ---------- события ---------- */
@@ -497,9 +539,12 @@ document.addEventListener('click', e => {
     case 'lesson': if (S.lessons[b.dataset.id]) { session = {type:'menu', l:LBY[b.dataset.id]}; render(); } else startLesson(b.dataset.id); break;
     case 'lstart': startLesson(b.dataset.id); break;
     case 'lnext': lessonNext(); break;
-    case 'lprev': if (s.stage === 'rule') { s.stage = 'learn'; s.i = s.l.items.length - 1; } else if (s.i > 0) s.i--; render(); break;
-    case 'lpractice': s.ex = buildEx(s.l); s.ei = 0; s.stage = 'practice'; render(); break;
-    case 'lchoose': { const e = s.ex[s.ei]; e.sel = +b.dataset.i; exDone(e.opts[e.sel] === e.it); break; }
+    case 'lprev': if (s.stage === 'rule') { s.stage = 'learn'; s.i = s.l.items.length - 1; } else if (s.i > 0) s.i--; else if (s.l.drills) s.stage = 'rule'; render(); break;
+    case 'lexamples': s.stage = 'learn'; s.i = 0; render(); scrollTo(0, 0); speak(s.l.items[0].lt); break;
+    case 'lpractice': startPractice(); break;
+    case 'drill': startDrill(b.dataset.id); break;
+    case 'gcheck': gcheck(); break;
+    case 'lchoose': { const e = s.ex[s.ei]; e.sel = +b.dataset.i; exDone(e.d ? e.opts[e.sel] === e.d.a : e.opts[e.sel] === e.it); break; }
     case 'lpick': { const e = s.ex[s.ei]; e.picked.push(e.tiles[+b.dataset.i]); render(); break; }
     case 'lunpick': { const e = s.ex[s.ei]; e.picked.splice(+b.dataset.i, 1); render(); break; }
     case 'lcheck': { const e = s.ex[s.ei]; if (!e.picked.length) break; exDone(norm(e.picked.join(' ')) === norm(wordsOf(e.it.lt).join(' '))); break; }
@@ -542,7 +587,7 @@ document.addEventListener('click', e => {
   }
 });
 document.addEventListener('keydown', e => {
-  if (e.key === 'Enter' && e.target.id === 'inp') { e.preventDefault(); dcheck(e.target.value); }
+  if (e.key === 'Enter' && e.target.id === 'inp') { e.preventDefault(); if (session && session.type === 'lesson') gcheck(); else dcheck(e.target.value); }
   if (e.key === 'Enter' && e.target.id === 'nm' && route() === 'today') { e.preventDefault(); document.querySelector('[data-act=setname]')?.click(); }
 });
 
