@@ -160,6 +160,7 @@ function earn(n) {
 const streakAlive = () => S.last && dayDiff(S.last, day()) <= (S.freezes > 0 ? 2 : 1);
 
 /* ---------- слова и интервальные повторения ---------- */
+const plural = (n, one, few, many) => { const a = n % 10, b = n % 100; return a === 1 && b !== 11 ? one : a >= 2 && a <= 4 && (b < 12 || b > 14) ? few : many; };
 const WORDS = []; C.topics.forEach(t => t.words.forEach((w, i) => WORDS.push({id:t.id + i, lt:w[0], ru:w[1], topic:t.id})));
 const W = Object.fromEntries(WORDS.map(w => [w.id, w]));
 /* уроки: фразы урока после его прохождения попадают в повторения */
@@ -323,14 +324,15 @@ words() {
   return `<h1 class="pt lt">Žõdžiai</h1><p class="lead">Карточки повторяются тогда, когда вы начинаете их забывать. Каждый день — повторения и несколько новых слов.</p>
   <div class="stats"><div><b>${learned()}</b><span>выучено</span></div><div><b>${Object.keys(S.cards).length - learned()}</b><span>учится</span></div><div><b>${due}</b><span>повторить</span></div></div>
   <button class="btn big" data-act="words">${due ? `Повторить ${due} и новые` : newLeft() ? 'Учить новые слова' : 'На сегодня всё — можно ещё'}</button>
-  <h2 class="sh">Темы</h2><div class="topics">${C.topics.map(t => { const n = t.words.length, k = t.words.filter((w, i) => S.cards[t.id + i]).length;
-    return `<button class="card tp" data-act="topic" data-id="${t.id}"><b class="lt">${esc(t.t)}</b><em>${esc(t.ru)}</em><span class="pbar"><i style="width:${Math.round(k / n * 100)}%"></i></span><small>${k} из ${n}</small></button>`; }).join('')}</div>`;
+  <p class="mut">${(n => `В словаре ${n} ${plural(n, 'слово', 'слова', 'слов')}.`)(WORDS.filter(w => w.topic !== 'lesson').length)}</p>
+  ${[['A1', 'Темы A1 — основа'], ['A2', 'Темы A2 — к экзамену']].map(([lv, h]) => `<h2 class="sh">${h}</h2><div class="topics">${C.topics.filter(t => (t.lvl || 'A1') === lv).map(t => { const n = t.words.length, k = t.words.filter((w, i) => S.cards[t.id + i]).length;
+    return `<button class="card tp" data-act="topic" data-id="${t.id}"><b class="lt">${esc(t.t)}</b><em>${esc(t.ru)}</em><span class="pbar"><i style="width:${Math.round(k / n * 100)}%"></i></span><small>${k} из ${n}</small></button>`; }).join('')}</div>`).join('')}`;
 },
 grammar() {
   const gl = id => GLES.find(l => l.rule === id), wk = weakKeys().length;
   return `<h1 class="pt lt">Gramãtika</h1><p class="lead">Короткие правила с опорой на русский и упражнения к ним.</p>
   <h2 class="sh">Тренажёр окончаний</h2>
-  <p class="mut">Слово и вопрос — вы выбираете или пишете нужную форму. ${F.nouns.length} существительных и ${F.verbs.length} глагола; ошибки возвращаются чаще.</p>
+  <p class="mut">Слово и вопрос — вы выбираете или пишете нужную форму. ${F.nouns.length} существительных и ${F.verbs.length} ${plural(F.verbs.length, 'глагол', 'глагола', 'глаголов')}; ошибки возвращаются чаще.</p>
   <div class="fsets">${FSETS.map(f => `<button class="card fset" data-act="forms" data-set="${f.id}">${icon(f.ic)}<b>${esc(f.t)}</b><em>${esc(f.d)}</em></button>`).join('')}
    ${wk ? `<button class="card fset hi" data-act="forms" data-set="weak">${icon('cross')}<b>Мои ошибки</b><em>${wk} форм</em></button>` : ''}</div>
   <h2 class="sh">Правила и упражнения</h2>
