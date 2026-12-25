@@ -1,5 +1,5 @@
-const CACHE = 'gintaras-v9';
-const FILES = ['./', 'index.html', 'app.js', 'content.js', 'exam.js', 'manifest.webmanifest', 'icon.svg', 'icon-180.png', 'icon-512.png'];
+const CACHE = 'gintaras-v10';
+const FILES = ['./', 'index.html', 'app.js', 'content.js', 'exam.js', 'learn.js', 'forms.js', 'manifest.webmanifest', 'icon.svg', 'icon-180.png', 'icon-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {

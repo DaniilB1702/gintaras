@@ -76,5 +76,31 @@ speak: [
  {q:'Papasakokite apie savo darbą.', ru:'Расскажите о своей работе.', a:'Anksčiau dirbau mokykloje. Darbas buvo sunkus, bet įdomus. Dirbau penkias dienas per savaitę. Dabar esu pensininkė ir turiu daugiau laiko. Kartais padedu dukteriai prižiūrėti vaikus.'},
  {q:'Kur jūs paprastai perkate maistą?', ru:'Где вы обычно покупаете еду?', a:'Paprastai perku maistą parduotuvėje šalia namų. Šeštadienį einu į turgų. Ten perku šviežias daržoves ir vaisius. Turguje maistas skanus, bet kartais brangus. Moku kortele arba grynaisiais.'},
  {q:'Papasakokite apie savo miestą.', ru:'Расскажите о своём городе.', a:'Aš gyvenu Vilniuje. Vilnius yra Lietuvos sostinė. Čia yra gražus senamiestis, daug bažnyčių ir muziejų. Mieste važiuoja autobusai ir troleibusai. Man labiausiai patinka parkai prie upės.'}
+],
+konst: [
+ {ru:'Государство и символы', text:'', qs:[
+  {q:'Kokia yra Lietuvos sostinė?', r:'Какая столица Литвы?', o:['Vilnius','Kaunas','Klaipėda']},
+  {q:'Kokia kalba yra valstybinė?', r:'Какой язык государственный?', o:['Lietuvių','Anglų','Lenkų']},
+  {q:'Kokios spalvos yra Lietuvos vėliava?', r:'Каких цветов флаг Литвы?', o:['Geltona, žalia, raudona','Balta, mėlyna, raudona','Juoda, balta, žalia']},
+  {q:'Kas pavaizduota Lietuvos herbe?', r:'Что изображено на гербе Литвы?', o:['Vytis','Erelis','Liūtas']},
+  {q:'Kas parašė Lietuvos himną?', r:'Кто написал гимн Литвы?', o:['Vincas Kudirka','Jonas Basanavičius','Maironis']}]},
+ {ru:'Власть', text:'', qs:[
+  {q:'Kas leidžia įstatymus?', r:'Кто принимает законы?', o:['Seimas','Prezidentas','Teismas']},
+  {q:'Kiek narių yra Seime?', r:'Сколько депутатов в Сейме?', o:['141','100','200']},
+  {q:'Kiek metų trunka Seimo kadencija?', r:'Сколько лет длится срок Сейма?', o:['4 metus','5 metus','7 metus']},
+  {q:'Kas yra valstybės vadovas?', r:'Кто глава государства?', o:['Prezidentas','Ministras pirmininkas','Seimo pirmininkas']},
+  {q:'Keleriems metams renkamas Prezidentas?', r:'На сколько лет избирают президента?', o:['Penkeriems','Ketveriems','Šešeriems']}]},
+ {ru:'Даты истории', text:'', qs:[
+  {q:'Kada buvo priimta Lietuvos Konstitucija?', r:'Когда принята Конституция Литвы?', o:['1992 metais','1990 metais','2004 metais']},
+  {q:'Kada Lietuva atkūrė nepriklausomybę?', r:'Когда Литва восстановила независимость?', o:['1990 m. kovo 11 d.','1991 m. sausio 13 d.','1918 m. vasario 16 d.']},
+  {q:'Kas įvyko 1918 m. vasario 16 d.?', r:'Что произошло 16 февраля 1918 года?', o:['Paskelbta nepriklausomybė','Priimta Konstitucija','Lietuva įstojo į NATO']},
+  {q:'Kada Lietuva įstojo į Europos Sąjungą?', r:'Когда Литва вступила в Евросоюз?', o:['2004 metais','1992 metais','2015 metais']},
+  {q:'Kas buvo pirmasis Lietuvos karalius?', r:'Кто был первым королём Литвы?', o:['Mindaugas','Vytautas','Gediminas']}]},
+ {ru:'Права и обязанности', text:'', qs:[
+  {q:'Nuo kelerių metų piliečiai gali balsuoti?', r:'С какого возраста граждане могут голосовать?', o:['Nuo 18 metų','Nuo 16 metų','Nuo 21 metų']},
+  {q:'Ar visi žmonės lygūs prieš įstatymą?', r:'Все ли люди равны перед законом?', o:['Taip, visi','Ne, tik piliečiai','Ne, tik vyrai']},
+  {q:'Iki kelerių metų mokytis yra privaloma?', r:'До какого возраста учиться обязательно?', o:['Iki 16 metų','Iki 14 metų','Iki 18 metų']},
+  {q:'Ką privalo daryti kiekvienas žmogus?', r:'Что обязан делать каждый человек?', o:['Laikytis įstatymų','Dirbti valstybei','Būti partijos nariu']},
+  {q:'Ar žmogus gali laisvai pasirinkti religiją?', r:'Может ли человек свободно выбирать религию?', o:['Taip','Ne','Tik nuo 18 metų']}]}
 ]
 };

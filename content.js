@@ -88,7 +88,7 @@ lessons: [
 <tr><td><span class="lt">kavà</span> — кофе</td><td><span class="lt">kavõs</span></td></tr></table>
 <p>Подсказка: слова на <b>-a</b> → <b>-os</b>, слова на <b>-as</b> → <b>-o</b>.</p>`}},
 
-{id:'turgus', t:'Turgujè', ru:'На рынке', icon:'apple', items:[
+{id:'turgus', t:'Tur̃guje', ru:'На рынке', icon:'apple', items:[
  {lt:'obuolỹs', ru:'яблоко'},
  {lt:'obuoliaĩ', ru:'яблоки'},
  {lt:'Kíek kainúoja kilogrãmas obuolių̃?', ru:'Сколько стоит килограмм яблок?', n:'obuolių̃ — «яблок». Килограмм чего? — как в русском.'},
@@ -129,7 +129,7 @@ lessons: [
 {id:'stotis', t:'Stotyjè', ru:'Билет на автобус', icon:'bus', items:[
  {lt:'Kur̃ važiúojate?', ru:'Куда едете?', u:1},
  {lt:'Víeną bìlietą į Kaũną, prašaũ.', ru:'Один билет в Каунас, пожалуйста.', n:'į — «в» (куда). Kaũnas → į Kaũną.'},
- {lt:'Į Klaipė́dą.', ru:'В Клайпеду.'},
+ {lt:'Į Klaĩpėdą.', ru:'В Клайпеду.'},
  {lt:'Į víeną pùsę.', ru:'В одну сторону.'},
  {lt:'Į abì pusès.', ru:'Туда и обратно.', n:'Дословно «в обе стороны».'},
  {lt:'Kadà išvỹksta autobùsas?', ru:'Когда отправляется автобус?'},
@@ -138,7 +138,7 @@ lessons: [
 <p>«Куда?» — предлог <span class="lt">į</span> и падеж «что?», как в русском «в Каунас, в Клайпеду»:</p>
 <table><tr><th>Город</th><th>Куда?</th></tr>
 <tr><td><span class="lt">Kaũnas</span></td><td><span class="lt">į Kaũną</span></td></tr>
-<tr><td><span class="lt">Klaipė́da</span></td><td><span class="lt">į Klaipė́dą</span></td></tr>
+<tr><td><span class="lt">Klaĩpėda</span></td><td><span class="lt">į Klaĩpėdą</span></td></tr>
 <tr><td><span class="lt">Vìlnius</span></td><td><span class="lt">į Vìlnių</span></td></tr></table>
 <p>Признак этого падежа — «хвостик» в конце: -ą, -ų, -į, -ę.</p>`}},
 
@@ -149,7 +149,7 @@ lessons: [
  {lt:'Turiù sū́nų.', ru:'У меня есть сын.', n:'Дословно «имею сына»: sūnùs → sū́nų.'},
  {lt:'Turiù dùkterį.', ru:'У меня есть дочь.'},
  {lt:'Turiù výrą.', ru:'У меня есть муж.'},
- {lt:'Turiù žmõną.', ru:'У меня есть жена.'},
+ {lt:'Turiù žmóną.', ru:'У меня есть жена.'},
  {lt:'Ką̃ mė́gstate veĩkti laisvãlaikiu?', ru:'Что вы любите делать в свободное время?', u:1},
  {lt:'Mė́gstu skaitýti.', ru:'Я люблю читать.'},
  {lt:'Mė́gstu váikščioti.', ru:'Я люблю гулять.'},
@@ -160,7 +160,7 @@ lessons: [
 <tr><td><span class="lt">sūnùs</span> — сын</td><td><span class="lt">turiù sū́nų</span></td></tr>
 <tr><td><span class="lt">duktė̃</span> — дочь</td><td><span class="lt">turiù dùkterį</span></td></tr>
 <tr><td><span class="lt">výras</span> — муж</td><td><span class="lt">turiù výrą</span></td></tr>
-<tr><td><span class="lt">žmonà</span> — жена</td><td><span class="lt">turiù žmõną</span></td></tr></table>`}}
+<tr><td><span class="lt">žmonà</span> — жена</td><td><span class="lt">turiù žmóną</span></td></tr></table>`}}
 ,
 
 /* Грамматика: сначала правило, потом примеры, потом упражнения.
@@ -185,7 +185,7 @@ lessons: [
  {q:"Àš ___ pažį́stu.", h:"он", a:"jį̃", o:["jám", "jìs"], ru:"Я его знаю.", w:"Знать кого? — jį̃."},
  {q:"Ar̃ ___ patiñka Lietuvà?", h:"ты", a:"táu", o:["tù", "tavè"], ru:"Тебе нравится Литва?", w:"Нравится кому? — táu."},
  {q:"___ gyvẽname Kaunè.", h:"мы", a:"Mẽs", o:["Mùms", "Mùs"], ru:"Мы живём в Каунасе.", w:"Кто живёт? — mẽs."},
- {q:"Sūnùs ___ padẽda.", h:"она", a:"jái", o:["ją̃", "jì"], ru:"Сын ей помогает.", w:"Помогать кому? — jái."}
+ {q:"Sūnùs ___ pàdeda.", h:"она", a:"jái", o:["ją̃", "jì"], ru:"Сын ей помогает.", w:"Помогать кому? — jái."}
 ]},
 {id:'g-veiksmazodziai', t:"Àš gyvenù, tù gyvenì", ru:"Глаголы: настоящее время", icon:'run', rule:'veiksmazodziai', items:[
  {lt:"Àš gyvenù Vìlniuje.", ru:"Я живу в Вильнюсе."},
@@ -428,7 +428,7 @@ lessons: [
  {lt:'Į Lãtviją.', ru:'В Латвию.'},
  {lt:'Čià rašýkite ãdresą.', ru:'Здесь напишите адрес.', u:1},
  {lt:'Kíek svẽria?', ru:'Сколько весит?', u:1},
- {lt:'Dù kilogrãmai.', ru:'Два килограмма.'},
+ {lt:'Dù kilogramùs.', ru:'Два килограмма.'},
  {lt:'Kadà ateĩs?', ru:'Когда придёт?'},
  {lt:'Norė́čiau atsiim̃ti siuntinį.', ru:'Я хотел(а) бы забрать посылку.'}
 ], rule:{t:'Ìš kur̃? Į̃ kur̃?', ru:'Откуда и куда', html:`
@@ -444,7 +444,7 @@ lessons: [
  {lt:'Turiù temperatū̃ros.', ru:'У меня температура.', n:'Дословно «имею температуры» — после turiù о болезни часто родительный.'},
  {lt:'Kósiu ir mán skaũda gérklę.', ru:'Я кашляю, и у меня болит горло.'},
  {lt:'Nuõ kadà?', ru:'С каких пор?', u:1},
- {lt:'Jaũ trỹs dienàs.', ru:'Уже три дня.'},
+ {lt:'Jaũ trìs dienàs.', ru:'Уже три дня.'},
  {lt:'Išrašýsiu recèptą.', ru:'Я выпишу рецепт.', u:1},
  {lt:'Ar̃ galiù dìrbti?', ru:'Мне можно работать?'}
 ], rule:{t:'Kàs skaũda?', ru:'Как сказать о симптомах', html:`
@@ -479,7 +479,7 @@ lessons: [
 <tr><td>нам нужна справка</td><td><span class="lt">Mùms reĩkia pažymõs.</span></td></tr>
 <tr><td>нужно заполнить</td><td><span class="lt">Reĩkia užpìldyti.</span></td></tr></table>`}},
 
-{id:'g-sangrazinis', t:"Àš mókausi, jìs mókosi", ru:"Возвратные глаголы (-sis)", icon:'run', rule:'sangrazinis', items:[
+{id:'g-sangrazinis', t:"Àš mókausi, jìs mókosi", ru:"Возвратные глаголы (-tis, -si)", icon:'run', rule:'sangrazinis', items:[
  {lt:"Kàs rýtą keliúosi septiñtą.", ru:"Каждое утро я встаю в семь."},
  {lt:"Àš mókausi lietùvių kalbõs.", ru:"Я учу литовский язык."},
  {lt:"Kaĩp jū̃s jaũčiatės?", ru:"Как вы себя чувствуете?"},
@@ -576,7 +576,7 @@ scenes: [
  e:{npc:'Gražiõs dienõs!', ru:'Хорошего дня!', task:'Поблагодарите и пожелайте того же.', opts:[{say:['Ãčiū, ir̃ jùms!','Ir̃ jùms!'], next:null}], err:[{re:/ir tau/, tip:'Táu — это на «ты». Продавцу говорим на «вы»: ir̃ jùms.'}], dis:['táu']}
 }},
 
-{id:'turgus', t:'Turgujè', ru:'Рынок: цены и количество', icon:'apple', who:'Prekiáutojas', start:'a', steps:{
+{id:'turgus', t:'Tur̃guje', ru:'Рынок: цены и количество', icon:'apple', who:'Prekiáutojas', start:'a', steps:{
  a:{npc:'Lãbas! Obuoliaĩ šviežì!', ru:'Здравствуйте! Яблоки свежие!', task:'Спросите, сколько стоит килограмм яблок.', opts:[{say:['Kíek kainúoja kilogrãmas obuolių̃?','Kíek kainúoja obuoliaĩ?','Kíek kainúoja?'], next:'b'}], err:[{re:/kilogramas obuoliai/, tip:'Килограмм чего? — родительный падеж множественного числа: obuoliaĩ → obuolių̃.'}], note:'Kilogrãmas obuolių̃ — «килограмм яблок». Как по-русски: чего? — родительный падеж.', dis:['obuoliaĩ']},
  b:{npc:'Dù eũrai kilogrãmas.', ru:'Два евро за килограмм.', task:'Попросите два килограмма.', opts:[{say:['Dù kilogramùs, prašaũ.','Dù kilogramùs.'], next:'c'}], err:[{re:/du kilogramas/, tip:'Сколько взять? — винительный падеж мн. числа: dù kilogramùs.'}], dis:['kilogrãmas','dvì']},
  c:{npc:'Prãšom. Keturì eũrai.', ru:'Пожалуйста. Четыре евро.', task:'Протяните деньги.', opts:[{say:['Prãšom.','Štaĩ, prãšom.','Prašaũ.'], next:'d'}]},
@@ -600,7 +600,7 @@ scenes: [
 }},
 
 {id:'stotis', t:'Stotyjè', ru:'Автовокзал: билет', icon:'bus', who:'Kasininkė', start:'a', steps:{
- a:{npc:'Lãbas. Kur̃ važiúojate?', ru:'Здравствуйте. Куда едете?', task:'Попросите один билет до Каунаса (или Тракай, Клайпеды).', opts:[{say:['Víeną bìlietą į Kaũną, prašaũ.','Bìlietą į Kaũną.','Į Kaũną, prašaũ.','Į Kaũną.'], next:'b'},{say:['Víeną bìlietą į Trakùs, prašaũ.','Į Trakùs.'], next:'b'},{say:['Víeną bìlietą į Klaipė́dą, prašaũ.','Į Klaipė́dą.'], next:'b'}], err:[{re:/(^| )[iį] (kaunas|klaip[eė]da|trakai)/, tip:'Куда? — į + винительный падеж: Kaũnas → į Kaũną, Klaipė́da → į Klaipė́dą, Trakaĩ → į Trakùs.'}], note:'Į + винительный — «куда»: į Kaũną. Как в русском «в Каунас».', dis:['Kaũnas']},
+ a:{npc:'Lãbas. Kur̃ važiúojate?', ru:'Здравствуйте. Куда едете?', task:'Попросите один билет до Каунаса (или Тракай, Клайпеды).', opts:[{say:['Víeną bìlietą į Kaũną, prašaũ.','Bìlietą į Kaũną.','Į Kaũną, prašaũ.','Į Kaũną.'], next:'b'},{say:['Víeną bìlietą į Trakùs, prašaũ.','Į Trakùs.'], next:'b'},{say:['Víeną bìlietą į Klaĩpėdą, prašaũ.','Į Klaĩpėdą.'], next:'b'}], err:[{re:/(^| )[iį] (kaunas|klaip[eė]da|trakai)/, tip:'Куда? — į + винительный падеж: Kaũnas → į Kaũną, Klaĩpėda → į Klaĩpėdą, Trakaĩ → į Trakùs.'}], note:'Į + винительный — «куда»: į Kaũną. Как в русском «в Каунас».', dis:['Kaũnas']},
  b:{npc:'Į víeną pùsę ar̃ į abì pusès?', ru:'В одну сторону или туда и обратно?', task:'Выберите.', opts:[{say:['Į víeną pùsę.','Víeną pùsę.'], next:'c'},{say:['Į abì pusès.','Abì pusès.'], next:'c'}]},
  c:{npc:'Prãšom. Septynì eũrai.', ru:'Пожалуйста. Семь евро.', task:'Спросите, когда отправляется автобус.', opts:[{say:['Kadà išvỹksta autobùsas?','Kadà autobùsas?'], next:'d'}], dis:['Kur̃']},
  d:{npc:'Dešim̃tą vãlandą.', ru:'В десять часов.', task:'Поблагодарите.', opts:[{say:['Ãčiū!','Ãčiū labaĩ!','Labaĩ ãčiū!'], next:null}]}
@@ -608,8 +608,8 @@ scenes: [
 
 {id:'apie', t:'Apiẽ savè', ru:'Экзамен: рассказ о себе', icon:'talk', who:'Egzaminúotoja', start:'a', steps:{
  a:{npc:'Labà dienà. Kaĩp jū́sų var̃das?', ru:'Добрый день. Как вас зовут?', task:'Представьтесь.', opts:[{say:['Màno var̃das *.','Àš esù *.'], next:'b'}], dis:['Àš']},
- b:{npc:'Kur̃ jū̃s gyvẽnate?', ru:'Где вы живёте?', task:'Скажите, в каком городе вы живёте.', opts:[{say:['Àš gyvenù Vìlniuje.','Gyvenù Vìlniuje.'], next:'c'},{say:['Àš gyvenù Kaunè.','Gyvenù Kaunè.'], next:'c'},{say:['Àš gyvenù Klaipė́doje.','Gyvenù Klaipė́doje.'], next:'c'}], err:[{re:/gyvenu (vilnius|kaunas|klaip[eė]da)/, tip:'Где? — местный падеж: Vìlnius → Vìlniuje, Kaũnas → Kaunè, Klaipė́da → Klaipė́doje.'}], dis:['Vìlnius']},
- c:{npc:'Ar̃ tùrite šeĩmą?', ru:'У вас есть семья?', task:'Скажите, кто у вас есть: сын, дочь, муж или жена.', opts:[{say:['Taĩp, turiù sū́nų.','Turiù sū́nų.','Taĩp, turiù sū́nų ir dùkterį.'], next:'d'},{say:['Taĩp, turiù dùkterį.','Turiù dùkterį.'], next:'d'},{say:['Taĩp, turiù výrą.','Turiù výrą.'], next:'d'},{say:['Taĩp, turiù žmõną.','Turiù žmõną.'], next:'d'}], err:[{re:/turiu (sunus|s[uū]n[uū]s|dukte|dukt[eė]|vyras|[zž]mona)/, tip:'Что имею? — винительный падеж: sūnùs → sū́nų, duktė̃ → dùkterį, výras → výrą, žmonà → žmõną.'}], note:'Turė́ti + винительный: turiù sū́nų — «у меня есть сын» (дословно «имею сына»).', dis:['sūnùs']},
+ b:{npc:'Kur̃ jū̃s gyvẽnate?', ru:'Где вы живёте?', task:'Скажите, в каком городе вы живёте.', opts:[{say:['Àš gyvenù Vìlniuje.','Gyvenù Vìlniuje.'], next:'c'},{say:['Àš gyvenù Kaunè.','Gyvenù Kaunè.'], next:'c'},{say:['Àš gyvenù Klaĩpėdoje.','Gyvenù Klaĩpėdoje.'], next:'c'}], err:[{re:/gyvenu (vilnius|kaunas|klaip[eė]da)/, tip:'Где? — местный падеж: Vìlnius → Vìlniuje, Kaũnas → Kaunè, Klaĩpėda → Klaĩpėdoje.'}], dis:['Vìlnius']},
+ c:{npc:'Ar̃ tùrite šeĩmą?', ru:'У вас есть семья?', task:'Скажите, кто у вас есть: сын, дочь, муж или жена.', opts:[{say:['Taĩp, turiù sū́nų.','Turiù sū́nų.','Taĩp, turiù sū́nų ir dùkterį.'], next:'d'},{say:['Taĩp, turiù dùkterį.','Turiù dùkterį.'], next:'d'},{say:['Taĩp, turiù výrą.','Turiù výrą.'], next:'d'},{say:['Taĩp, turiù žmóną.','Turiù žmóną.'], next:'d'}], err:[{re:/turiu (sunus|s[uū]n[uū]s|dukte|dukt[eė]|vyras|[zž]mona)/, tip:'Что имею? — винительный падеж: sūnùs → sū́nų, duktė̃ → dùkterį, výras → výrą, žmonà → žmóną.'}], note:'Turė́ti + винительный: turiù sū́nų — «у меня есть сын» (дословно «имею сына»).', dis:['sūnùs']},
  d:{npc:'Ką̃ mė́gstate veĩkti laisvãlaikiu?', ru:'Что вы любите делать в свободное время?', task:'Скажите, что любите читать или гулять.', opts:[{say:['Mė́gstu skaitýti.','Àš mė́gstu skaitýti.'], next:'e'},{say:['Mė́gstu váikščioti.','Àš mė́gstu váikščioti.'], next:'e'}], note:'Mė́gstu + инфинитив: mė́gstu skaitýti — «люблю читать».', dis:['skaitaũ']},
  e:{npc:'Kodė̃l mókotės lietùvių kalbõs?', ru:'Почему вы учите литовский язык?', task:'Скажите, что живёте в Литве или хотите говорить по-литовски.', opts:[{say:['Nes àš gyvenù Lietuvojè.','Àš gyvenù Lietuvojè.','Nes gyvenù Lietuvojè.'], next:'f'},{say:['Nóriu kalbė́ti lietùviškai.','Nes nóriu kalbė́ti lietùviškai.'], next:'f'}], err:[{re:/gyvenu lietuva/, tip:'Где? — местный падеж: Lietuvà → Lietuvojè («в Литве»).'}], dis:['Lietuvà']},
  f:{npc:'Labaĩ geraĩ! Ãčiū.', ru:'Очень хорошо! Спасибо.', task:'Поблагодарите.', opts:[{say:['Ãčiū!','Ãčiū jùms!','Ãčiū labaĩ!'], next:null}]}
@@ -647,7 +647,7 @@ scenes: [
 {id:'pastas', t:'Paštè', ru:'Почта: отправить посылку', icon:'basket', who:'Pãšto darbúotoja', start:'a', steps:{
  a:{npc:'Lãbas. Kuõ galiù padė́ti?', ru:'Здравствуйте. Чем могу помочь?', task:'Скажите, что хотите отправить посылку.', opts:[{say:['Norė́čiau išsių̃sti siuntinį.','Nóriu išsių̃sti siuntinį.'], next:'b'}], err:[{re:/siuntinys/, tip:'Отправить что? — винительный: siuntinỹs → siuntinį.'}], dis:['siuntinỹs']},
  b:{npc:'Kur̃ sių̃site?', ru:'Куда отправляете?', task:'Скажите: в Латвию или в Польшу.', opts:[{say:['Į Lãtviją.','Į Lãtviją, prašaũ.'], next:'c'},{say:['Į Lénkiją.','Į Lénkiją, prašaũ.'], next:'c'}], note:'Į + винительный: Lãtvija → į Lãtviją.'},
- c:{npc:'Čià rašýkite ãdresą. Kíek svẽria?', ru:'Здесь напишите адрес. Сколько весит?', task:'Скажите: два килограмма.', opts:[{say:['Dù kilogrãmai.','Manaũ, dù kilogrãmai.'], next:'d'}]},
+ c:{npc:'Čià rašýkite ãdresą. Kíek svẽria?', ru:'Здесь напишите адрес. Сколько весит?', task:'Скажите: два килограмма.', opts:[{say:['Dù kilogramùs.','Manaũ, dù kilogramùs.'], next:'d'}]},
  d:{npc:'Dvýlika eũrų.', ru:'Двенадцать евро.', task:'Спросите, когда посылка придёт.', opts:[{say:['Kadà ateĩs?','Kadà siuntinỹs ateĩs?'], next:'e'}]},
  e:{npc:'Põ trijų̃ dienų̃.', ru:'Через три дня.', task:'Поблагодарите.', opts:[{say:['Ãčiū!','Labaĩ ãčiū!','Ãčiū, ikì!'], next:null}]}
 }},
@@ -656,7 +656,7 @@ scenes: [
  a:{npc:'Labà dienà. Kuõ skùndžiatės?', ru:'Добрый день. На что жалуетесь?', task:'Скажите, что плохо себя чувствуете.', opts:[{say:['Jaučiúosi blogaĩ.','Blogaĩ jaučiúosi.','Mán blõga.'], next:'b'}]},
  b:{npc:'Kàs skaũda?', ru:'Что болит?', task:'Скажите, что болит горло.', opts:[{say:['Mán skaũda gérklę.','Skaũda gérklę.'], next:'c'}], err:[{re:/^a[sš] skauda/, tip:'Не «àš», а «mán»: mán skaũda… — «у меня болит».'}], note:'Mán skaũda + винительный: gerklė̃ → gérklę.'},
  c:{npc:'Ar̃ tùrite temperatū̃ros?', ru:'У вас есть температура?', task:'Скажите: да, есть температура.', opts:[{say:['Taĩp, turiù temperatū̃ros.','Taĩp, turiù.','Taĩp.'], next:'d'}], err:[{re:/turiu temperat[uū]r[aą]( |$|\.)/, tip:'Turiù + родительный: temperatūrà → temperatū̃ros.'}]},
- d:{npc:'Nuõ kadà?', ru:'С каких пор?', task:'Скажите: уже три дня (или со вчерашнего дня).', opts:[{say:['Jaũ trỹs dienàs.','Trỹs dienàs.'], next:'e'},{say:['Nuõ vãkar.'], next:'e'}]},
+ d:{npc:'Nuõ kadà?', ru:'С каких пор?', task:'Скажите: уже три дня (или со вчерашнего дня).', opts:[{say:['Jaũ trìs dienàs.','Trìs dienàs.'], next:'e'},{say:['Nuõ vãkar.'], next:'e'}]},
  e:{npc:'Išrašýsiu recèptą. Gérkite põ víeną tablètę trìs kartùs per̃ diẽną.', ru:'Я выпишу рецепт. Пейте по одной таблетке три раза в день.', task:'Поблагодарите врача.', opts:[{say:['Ãčiū, gýdytoja!','Ãčiū!','Labaĩ ãčiū!'], next:null}]}
 }},
 
@@ -850,7 +850,7 @@ topics: [
   ['áiškinti','объяснять'],['ródyti','показывать'],['naudóti','использовать'],['pìldyti','заполнять'],['pasirašýti','подписать'],
   ['užsisakýti','заказать'],['registrúotis','записаться'],['sustóti','остановиться'],['pérsėsti','пересесть'],['išlìpti','выйти (из транспорта)'],
   ['įlìpti','сесть (в транспорт)']]},
- {id:'drabuziai', t:'Drabùžiai ir spálvos', ru:'Одежда и цвета', lvl:'A1', words:[
+ {id:'drabuziai', t:'Drabùžiai ir spal̃vos', ru:'Одежда и цвета', lvl:'A1', words:[
   ['drabùžiai','одежда'],['marškiniaĩ','рубашка'],['palaidìnė','блузка'],['megztìnis','свитер'],['kélnės','брюки'],['džìnsai','джинсы'],
   ['sijõnas','юбка'],['suknẽlė','платье'],['švar̃kas','пиджак'],['páltas','пальто'],['striùkė','куртка'],['kostiùmas','костюм'],['kepùrė','шапка'],
   ['šãlikas','шарф'],['pir̃štinės','перчатки'],['bãtai','обувь, ботинки'],['kójinės','носки'],['šlepẽtės','тапочки'],['dir̃žas','ремень'],
@@ -895,7 +895,7 @@ topics: [
   ['óras','погода; воздух'],['sáulė','солнце'],['lietùs','дождь'],['sniẽgas','снег'],['vė́jas','ветер'],['debesìs','облако'],['rū̃kas','туман'],
   ['áudra','буря'],['perkū́nija','гроза'],['žaĩbas','молния'],['šal̃tis','мороз, холод'],['kar̃štis','жара'],['láipsnis','градус'],['šil̃ta','тепло'],
   ['šálta','холодно'],['káršta','жарко'],['vėsù','прохладно'],['lỹja','идёт дождь'],['sniñga','идёт снег'],['šviẽčia sáulė','светит солнце'],
-  ['saulė́ta','солнечно'],['debesúota','облачно'],['órų prognòzė','прогноз погоды'],['gamtà','природа'],['mẽdis','дерево'],['mìškas','лес'],
+  ['saulė́ta','солнечно'],['debesúota','облачно'],['orų̃ prognòzė','прогноз погоды'],['gamtà','природа'],['mẽdis','дерево'],['mìškas','лес'],
   ['gėlė̃','цветок'],['žolė̃','трава'],['jū́ra','море'],['ẽžeras','озеро'],['kálnas','гора'],['pajū́ris','побережье'],['paplūdimỹs','пляж'],
   ['dangùs','небо'],['žvaigždė̃','звезда'],['mėnùlis','луна'],['žẽmė','земля'],['akmuõ','камень'],['lãpas','лист'],['laũkas','поле'],['salà','остров'],
   ['krušà','град'],['pūgà','метель'],['lẽdas','лёд'],['šer̃kšnas','иней'],['šalnà','заморозок'],['rasà','роса'],['balà','лужа'],
@@ -1001,7 +1001,7 @@ topics: [
   ['pamokà','урок'],['klãsė','класс'],['daržẽlis','детский сад'],['egzãminas','экзамен'],['tèstas','тест'],['pažymỹs','оценка'],
   ['kalbà','язык (речь)'],['žõdis','слово'],['sakinỹs','предложение'],['kláusimas','вопрос'],['atsãkymas','ответ'],['klaidà','ошибка'],
   ['knygà','книга'],['są́siuvinis','тетрадь'],['žodýnas','словарь'],['tušinùkas','ручка'],['pieštùkas','карандаш'],['põpierius','бумага'],
-  ['lentà','доска'],['namų̃ dárbai','домашнее задание'],['tèkstas','текст'],['pratìmas','упражнение'],['taisỹklė','правило'],
+  ['lentà','доска'],['namų̃ darbaĩ','домашнее задание'],['tèkstas','текст'],['pratìmas','упражнение'],['taisỹklė','правило'],
   ['gramãtika','грамматика'],['tarìmas','произношение'],['mokinỹs','ученик'],['dė́stytojas','преподаватель'],['kartóti','повторять'],
   ['išmókti','выучить'],['išlaikýti egzãminą','сдать экзамен'],
   ['mókslas','наука, учёба'],['švietìmas','образование'],['gimnãzija','гимназия'],['kolègija','колледж'],['fakultètas','факультет'],
@@ -1084,7 +1084,7 @@ topics: [
  {id:'salys', t:'Šãlys ir kal̃bos', ru:'Страны и языки', lvl:'A2', words:[
   ['šalìs','страна'],['valstýbė','государство'],['Lãtvija','Латвия'],['Èstija','Эстония'],['Lénkija','Польша'],['Vokietijà','Германия'],
   ['Rùsija','Россия'],['Ukrainà','Украина'],['Baltarùsija','Беларусь'],['Ánglija','Англия'],['Prancūzijà','Франция'],['Švèdija','Швеция'],
-  ['Amèrika','Америка'],['Euròpa','Европа'],['ùžsienis','заграница'],['lietùvis','литовец'],['lietùvė','литовка'],['rùsas','русский (м.)'],
+  ['Amèrika','Америка'],['Europà','Европа'],['ùžsienis','заграница'],['lietùvis','литовец'],['lietùvė','литовка'],['rùsas','русский (м.)'],
   ['rùsė','русская'],['ukrainiẽtis','украинец'],['lietùvių kalbà','литовский язык'],['rùsų kalbà','русский язык'],['ánglų kalbà','английский язык'],
   ['ángliškai','по-английски'],['vókiškai','по-немецки'],['gimtóji kalbà','родной язык'],['kìlęs ìš','родом из'],
   ['Súomija','Финляндия'],['Norvègija','Норвегия'],['Dãnija','Дания'],['Ispãnija','Испания'],['Itãlija','Италия'],['Portugãlija','Португалия'],
@@ -1187,7 +1187,7 @@ topics: [
   ['rūpė́ti','беспокоить'],['sáugoti','охранять, беречь'],['sèkti','следить'],['sémti','черпать'],['skélbti','объявлять'],
   ['skìrti','назначать, уделять'],['skìrtis','отличаться, расставаться'],['slė̃pti','прятать'],['slė̃ptis','прятаться'],['stebė́ti','наблюдать'],
   ['stóti','вставать'],['stùmti','толкать'],['sùkti','крутить'],['suteĩkti','предоставить'],['suválgyti','съесть'],['svarstýti','обсуждать'],
-  ['šaũkti','звать, кричать'],['šokinė́ti','прыгать'],['tarnáuti','служить'],['tar̃ti','произносить'],['teigtì','утверждать'],['tę̃sti','продолжать'],
+  ['šaũkti','звать, кричать'],['šokinė́ti','прыгать'],['tarnáuti','служить'],['tar̃ti','произносить'],['teĩgti','утверждать'],['tę̃sti','продолжать'],
   ['tìrti','исследовать'],['tráukti','тянуть'],['trukdýti','мешать'],['tylė́ti','молчать'],['úostyti','нюхать'],['užim̃ti','занять'],
   ['užmùšti','убить'],['vadìnti','называть'],['valdýti','управлять'],['vartóti','употреблять'],['vèsti','вести; жениться'],
   ['vỹkti','происходить; ехать'],['výti','гнать'],['žadė́ti','обещать'],['žymė́ti','отмечать']]},
@@ -1369,7 +1369,7 @@ grammar: [
 {id:'linksniai', t:'Liñksniai', ru:'Семь падежей', html:`
 <p>В литовском почти те же падежи, что в русском, плюс звательный. Вопросы похожи, поэтому опирайтесь на русский.</p>
 <table><tr><th>Падеж</th><th>Вопрос</th><th>Пример</th><th>Когда нужен</th></tr>
-<tr><td>Vardininkas</td><td><span class="lt">kas̃?</span> кто? что?</td><td><span class="lt">dúona</span></td><td>подлежащее</td></tr>
+<tr><td>Vardininkas</td><td><span class="lt">kàs?</span> кто? что?</td><td><span class="lt">dúona</span></td><td>подлежащее</td></tr>
 <tr><td>Kilmininkas</td><td><span class="lt">kõ?</span> кого? чего?</td><td><span class="lt">dúonos</span></td><td>«дайте хлеба», «нет», «без», «с утра» (nuõ)</td></tr>
 <tr><td>Naudininkas</td><td><span class="lt">kám?</span> кому? чему?</td><td><span class="lt">dúonai</span></td><td>«мне нравится», «мне болит»</td></tr>
 <tr><td>Galininkas</td><td><span class="lt">ką̃?</span> кого? что?</td><td><span class="lt">dúoną</span></td><td>«имею что», «куда» (į), «когда» (pirmãdienį)</td></tr>
@@ -1385,7 +1385,7 @@ grammar: [
 <tr><td>чем?</td><td><span class="lt">výru</span></td><td><span class="lt">bróliu</span></td><td><span class="lt">dúona</span></td><td><span class="lt">parduotuvè</span></td></tr>
 <tr><td>где?</td><td><span class="lt">výre</span></td><td><span class="lt">brólyje</span></td><td><span class="lt">dúonoje</span></td><td><span class="lt">parduotùvėje</span></td></tr></table>
 <p>Подсказка: винительный («что?») почти всегда кончается на носовую букву <b>ą, ę, į, ų</b>.</p>`},
-{id:'ivardziai', t:'Į̃vardžiai', ru:'Я, ты, он…', html:`
+{id:'ivardziai', t:'Į́vardžiai', ru:'Я, ты, он…', html:`
 <table><tr><th>Литовский</th><th>Русский</th><th>Литовский</th><th>Русский</th></tr>
 <tr><td><span class="lt">àš</span></td><td>я</td><td><span class="lt">mẽs</span></td><td>мы</td></tr>
 <tr><td><span class="lt">tù</span></td><td>ты</td><td><span class="lt">jū̃s</span></td><td>вы</td></tr>
@@ -1420,7 +1420,7 @@ grammar: [
 <tr><td><span class="lt">mókytis</span> учиться</td><td><span class="lt">mókausi</span></td><td><span class="lt">mókaisi</span></td><td><span class="lt">mókosi</span></td></tr></table>
 <p>«Мы» и «вы» строятся от формы «он»: <span class="lt">dìrba → dìrbame, dìrbate</span>; <span class="lt">skaĩto → skaĩtome, skaĩtote</span>.</p>
 <p>Глагол «быть»: <span class="lt">àš esù</span>, <span class="lt">tù esì</span>, <span class="lt">jìs yrà</span>, <span class="lt">mẽs ẽsame</span>, <span class="lt">jū̃s ẽsate</span>, <span class="lt">jiẽ yrà</span>. Часто его просто опускают.</p>`},
-{id:'gimine', t:'Gìminė', ru:'Род: мужской и женский', html:`
+{id:'gimine', t:'Giminė̃', ru:'Род: мужской и женский', html:`
 <p>Среднего рода у существительных нет. Род почти всегда виден по окончанию.</p>
 <table><tr><th>Мужской</th><th>Женский</th></tr>
 <tr><td>-as: <span class="lt">výras</span>, <span class="lt">miẽstas</span></td><td>-a: <span class="lt">dúona</span>, <span class="lt">šeimà</span></td></tr>
