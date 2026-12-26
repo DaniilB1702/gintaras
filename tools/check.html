@@ -1,0 +1,33 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Проверка данных Gintaras</title>
+<style>body{font:16px/1.5 system-ui;max-width:900px;margin:24px auto;padding:0 16px}.ok{color:#187a4a}.bad{color:#c0341d}pre{white-space:pre-wrap;background:#8881;padding:10px;border-radius:8px}</style>
+<h1>Проверка данных</h1><p>Открывать через локальный сервер: <code>http://localhost:8765/tools/check.html</code></p><div id="o">Проверяю…</div>
+<script src="../content.js"></script><script src="../exam.js"></script><script src="../learn.js"></script><script src="../forms.js"></script>
+<script>
+(async () => {
+  const C = window.CONTENT, X = window.EXAM, L = window.LEARN, out = [];
+  const nm = s => s.normalize('NFD').replace(/[\u0300\u0301\u0303]/g, '').normalize('NFC').toLowerCase();
+  const loose = s => nm(s).normalize('NFD').replace(/\p{M}/gu, '').replace(/[.,!?;:–—…"«»()]/g, ' ').replace(/\s+/g, ' ').trim();
+  const sect = (t, bad) => out.push(`<p class="${bad.length ? 'bad' : 'ok'}">${bad.length ? '✗' : '✓'} ${t}${bad.length ? ': ' + bad.length : ''}</p>` + (bad.length ? '<pre>' + bad.slice(0, 80).join('\n').replace(/</g, '&lt;') + '</pre>' : ''));
+  const words = C.topics.flatMap(t => t.words.map((w, i) => ({id: t.id + i, lt: w[0], ru: w[1]})));
+  out.push(`<p>Слов ${words.length}, тем ${C.topics.length}, уроков ${C.lessons.length}, диалогов ${C.scenes.length}, статей ${C.grammar.length + L.ref.length}, таблиц форм ${window.FORMS.split('\n').length}</p>`);
+  const seen = {}; sect('В словаре нет одинаковых слов', words.filter(w => { const d = seen[w.lt]; seen[w.lt] = 1; return d; }).map(w => w.id + ' ' + w.lt));
+  sect('У каждого слова есть ударение', words.filter(w => !/[\u0300\u0301\u0303]/.test(w.lt.normalize('NFD'))).map(w => w.id + ' ' + w.lt));
+  const ids = new Set(C.lessons.map(l => l.id)), gr = new Set(C.grammar.map(g => g.id));
+  sect('Ссылки глав, правил и диалогов целы', [...C.chapters.flatMap(c => c.lessons.filter(i => !ids.has(i)).map(i => 'глава → ' + i)), ...C.lessons.filter(l => typeof l.rule === 'string' && !gr.has(l.rule)).map(l => l.id + ' → правило ' + l.rule), ...C.scenes.filter(s => !ids.has(s.id)).map(s => 'диалог без урока ' + s.id), ...C.scenes.flatMap(s => Object.entries(s.steps).flatMap(([k, v]) => v.opts.filter(o => o.next && !s.steps[o.next]).map(o => s.id + '.' + k + ' → ' + o.next)))]);
+  sect('В упражнениях есть пропуск, верный ответ не среди неверных', C.lessons.flatMap(l => (l.drills || []).filter(d => !d.q.includes('___') || d.o.includes(d.a)).map(d => l.id + ': ' + d.q)));
+  sect('У каждой фразы урока есть пояснение', C.lessons.flatMap(l => l.items.filter((it, i) => !it.n && !((L.lessons[l.id] || {}).n || {})[i]).map(it => l.id + ': ' + it.lt)));
+  sect('В экзамене по три разных варианта', [...X.read, ...X.listen, ...X.konst].flatMap(r => r.qs.filter(q => new Set(q.o).size !== 3).map(q => q.q)));
+  sect('Образцы писем проходят собственную проверку', X.write.flatMap(w => w.pts.filter(p => !p.re.test(loose(w.sample))).map(p => w.task + ' / ' + p.t)));
+  const known = new Set(Object.keys(L.gloss)); window.FORMS.split('\n').forEach(r => r.split('|').forEach((p, i) => { if (i !== 1) p.split(' ').forEach(f => known.add(nm(f))); })); words.forEach(w => known.add(nm(w.lt).replace(/[?!.…]/g, '').trim()));
+  const txt = []; C.lessons.forEach(l => { l.items.forEach(i => txt.push(i.lt)); (l.drills || []).forEach(d => txt.push(d.q.replace('___', d.a))); }); C.scenes.forEach(s => Object.values(s.steps).forEach(x => { txt.push(x.npc); x.opts.forEach(o => txt.push(...o.say)); }));
+  [...X.read, ...X.listen, ...X.konst].forEach(r => { txt.push(r.text); r.qs.forEach(q => txt.push(q.q, ...q.o)); }); X.write.forEach(w => txt.push(w.sample)); X.speak.forEach(w => txt.push(w.q, w.a)); Object.values(L.lessons).forEach(l => (l.more || []).forEach(m => txt.push(m[0]))); JSON.stringify(L).replace(/\{\{(.+?)\}\}/g, (m, x) => txt.push(x));
+  const un = new Set(); txt.forEach(s => nm(s).split(/[^\p{Script=Latin}]+/u).forEach(t => { if (t.length > 1 && !known.has(t) && !(t.startsWith('ne') && known.has(t.slice(2)))) un.add(t); }));
+  sect('Каждое слово в текстах можно нажать и получить разбор (добавьте в learn.js → gloss)', [...un].filter(x => x !== 'dirb'));
+  try { const w = {}; new Function('window', await (await fetch('https://daniilb1702.github.io/gintaras/content.js', {cache: 'no-store'})).text())(w);
+    const bad = []; w.CONTENT.topics.forEach(t => { const n = C.topics.find(x => x.id === t.id); t.words.forEach((q, i) => { if (!n || !n.words[i] || (n.words[i][1] !== q[1] && nm(n.words[i][0]) !== nm(q[0]))) bad.push(t.id + i + ' был «' + q[0] + '»'); }); });
+    w.CONTENT.lessons.forEach(l => { const n = C.lessons.find(x => x.id === l.id); l.items.forEach((q, i) => { if (!n || !n.items[i] || (n.items[i].ru !== q.ru && nm(n.items[i].lt) !== nm(q.lt))) bad.push('L-' + l.id + '-' + i + ' был «' + q.lt + '»'); }); });
+    sect('Номера карточек не сдвинулись по сравнению с сайтом (иначе собьётся прогресс)', bad);
+  } catch (e) { out.push('<p>Сравнить с сайтом не удалось: ' + e.message + '</p>'); }
+  document.getElementById('o').innerHTML = out.join('');
+})().catch(e => { document.getElementById('o').innerHTML = '<p class="bad">Ошибка в данных: ' + e.message + '</p>'; });
+</script></html>
